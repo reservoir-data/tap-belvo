@@ -11,7 +11,7 @@ import pathlib
 import requests
 
 OPENAPI_URL = "https://developers.belvo.com/_spec/apis/BelvoOpenApiSpec.json"
-PATH = "tap_belvo/openapi.json"
+PATH = "src/tap_belvo/openapi.json"
 
 
 def main() -> None:

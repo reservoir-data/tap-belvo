@@ -2,7 +2,7 @@
   "openapi": "3.0.2",
   "info": {
     "title": "Belvo API Docs",
-    "version": "1.223.0",
+    "version": "1.224.0",
     "description": "# Introduction\n\nReach new audiences and convert more users by easily and safely connecting to their financial data, understanding their behavior and enabling instant payments with open finance. Through our API, you can access:\n\n## Available Information and Payment Methods\n\nBelvo is an open banking API for Latin America that allows companies to access banking and fiscal information in a secure as well as agile way.\n\nThrough our API, you can access:\n\n- Banking Information in Brazil\n- Employment Information in Brazil\n- Employment Information in Mexico\n- Fiscal Information in Mexico\n- Fiscal Information in Chile\n\nYou can also use our API to make payments in:\n\n- Brazil\n- Mexico\n\n## Data Dictionaries\n\nIf you woud like the response documentation in Excel or CSV form, please download them from our public GitHub Reposiitory: <a href=\"https://github.com/belvo-finance-opensource/documentation\" target=\"_blank\">Belvo Open Finance Data Dictionaries</a>. \n\nOur EXCEL and CSV files are additionally localized into Spanish and Portuguese (Brazil).\n\n\n## Environments\n\nWe currently offer two environments: sandbox and production.\n\n### Sandbox\n\nAvailable for:\n\n- \ud83d\udfe2 Aggregation and Enrichment\n- \u26aa\ufe0f Payment Initiation\n\nUse our Sandbox environment to build your integration. We offer dummy data that mimics that of real-world use cases, which means you can test out all the endpoints, use the widget, and implement webhooks - just as you would with real-world data!\n\nAll you need to get started with the Sandbox environment is to get your API keys. We really recommend that you start creating your integration in this environment.\n\n\n### Production\n\nAvailable for:\n\n- \ud83d\udfe2 Aggregation and Enrichment\n- \ud83d\udfe2 Payment Initiation\n\nAfter you have tested your integration in the Sandbox environment and are ready to go live, you'll need to request access to our Production environment. After you request access, our Sales Team will get in contact with you to schedule a meeting just to ensure your needs are met, and then you'll just need to go through a certification process with one of our engineers to make sure that your integration is running optimally. To prepare for the certification meeting, just follow our Integration checklist.\n\nOnce your integration is certified, all you'll need to do is:\n\n - [ ] Request Production API keys (and change your Sandbox API keys in the code to these new ones).\n - [ ] Change the base URL that you make requests to from `sandbox.belvo.com` to `api.belvo.com`.\n - [ ] If you're using webhooks, make sure to set a Production URL for your webhooks.\n\n\n\n## Response codes\n\n\nWe use the following HTTP status code in the response depending on the\nsuccess or failure:\n\n\n| Status Code | Description |\n|-----------|-------|\n| `200` | \u2705 **Success** - The content is available in the response body. |\n| `201` | \u2705 **Success** - The content was created successfully on Belvo. |\n| `204` | \u2705 **Success** - No content to return. |\n| `400` | \u274c **Bad Request Error** - Request returned an error, detail in the content.|\n| `401` | \u274c **Unauthorized** - The Belvo credentials provided are not valid.|\n| `404` | \u274c **Not Found** - The resource you try to access cannot be found.|\n| `405` | \u274c **Method Not Allowed** - The HTTP method you are using is not accepted for this resource.|\n| `408` | \u274c **Request Timeout** - The request timed out and was terminated by the server.|\n| `428` | \u274c **MFA Token Required** - MFA token was required by the institution to connect. |\n| `500` | \u274c **Internal Server Error** - The detail of the error is available in the response body.|\n\n\n## Error handling\n\nBelvo API errors are returned in JSON format. For example, an error might look like this:\n\n\n```json\n[\n    {\n      \"request_id\": \"a6e1c493d7a29d91aed4338e6fcf077d\",\n      \"message\": \"This field is required.\",\n      \"code\": \"required\",\n      \"field\": \"link\"\n    }\n]\n```\n\n\nTypically, an error response will have the following parameters:\n\n- `request_id`: a unique ID for the request, you should share it with the Belvo support team for investigations.\n- `message`: human-readable description of the error.\n- `code`: a unique code for the error. Check the table below to see how to handle each error code.\n- `field` *(optional)*: The specific field in the request body that has an issue.\n\n\n\n### Request identifier\n\nWhen you need help with a specific error, include the request identifier (`request_id`) in your message to the Belvo support team. This will speed up investigations and get you back up and running in no time at all.\n\n### Error codes and troubleshooting\n\nFor a full list of errors and how to troubleshoot them, please see our dedicated Error Handling article.\n\n### Retry policy\n\n#### 50x errors\n\nImplement an automated exponential backoff of up to five retries. We recommend using a base interval of three seconds with a factor of two. For example, the first retry should be after three seconds, the second retry after six seconds (2 * 3), the third retry after 12 seconds (2 * 6), the fourth retry after 24 seconds (2 * 12), and the fifth retry after 48 seconds (2 * 24).\n\n#### 40x errors\n\nYou should not retry making requests if you receive a 40x response, as this is a client error.\n\nThe only exception is the \u201cToo Many Sessions\u201d error, as it means that your end-user is accessing the account from another browser at the same time. In this case, please implement the same retry policy as with 50x errors.\n\n## Deprecated fields\n\nIn our schema, you may see that a field has been marked as `deprecated`. This means that this field is no longer maintained by the Belvo team. You may still receive data for this field depending on the institution, however, you should **not** rely on this field.\n\n## OpenAPI: required and nullable fields\n\nIn our API specification, you'll see that some response parameters will have a **required** annotation. According to the OpenAPI specification, when a response parameter is marked as **required**, this means that the response key must be returned. However, the value of that response parameter can be `null`.\n\n> \ud83d\udcd8 Info\n> \n> In short, any response parameter marked as required will be returned by our API, but the value can be set to null.",
     "contact": {
       "name": "Need help?",
@@ -100,7 +100,7 @@
     },
     {
       "name": "Payment Authorizations (Brazil)",
-      "description": "A Payment Authorization is the consent that your user gives you to charge (debit money from) their accounts. You need to perform one Payment Authorization per \u2018contract\u2019 (for example, if your company does both electricity and water but they are billed separately, then you will create two separate Payment Authorizations).\n\nOnce the user confirms the authorization, you will need to listen for a a `PAYMENT_AUTHORIZATION` webhook with the status set to `AUTHORIZED`. Once you receive this webhook, the authorization process is complete, and you will be able to charge your user.\n\n{% admonition type=\"info\" name=\"What is a charge?\" %}\nA **charge** represents the individual payment (debit) that your customer will make.\n{% /admonition %}\n\n{% admonition type=\"danger\" name=\"Version Header\" %}\n  The Payment Authorization resource requires that you send through the `X-Belvo-API-Resource-Version` header set to `Payments-BR.V2`.\n{% /admonition %}"
+      "description": "A Payment Authorization is the consent that your user gives you to charge (debit money from) their accounts. You need to perform one Payment Authorization per \u2018contract\u2019 (for example, if your company does both electricity and water but they are billed separately, then you will create two separate Payment Authorizations).\n\nOnce the user confirms the authorization, you will need to listen for a a `PAYMENT_AUTHORIZATION` webhook with the status set to `AUTHORIZED`. Once you receive this webhook, the authorization process is complete, and you will be able to charge your user.\n\n{% admonition type=\"info\" name=\"What is a Charge?\" %}\nA **Charge** represents the individual payment (debit) that your customer will make.\n{% /admonition %}\n\n{% admonition type=\"info\" name=\"Smart Transfers\" %}\n**Smart Transfers** (`PIX_OF_SMART_TRANSFERS`) let your user authorize you once to move money, on demand, between accounts they hold (for example, from their checking account to their investment account). The beneficiary account must belong to the payer. After the Payment Authorization is `AUTHORIZED`, you create each transfer as a Charge, within the limits that the user approved.\n{% /admonition %}\n\n{% admonition type=\"warning\" name=\"Available payment methods\" %}\nAt present, only Smart Transfers (`PIX_OF_SMART_TRANSFERS`) is available. The Immediate (`PIX_OF_IMMEDIATE`), Scheduled (`PIX_OF_SCHEDULED`), and Pix Autom\u00e1tico payment methods aren't available yet.\n{% /admonition %}\n\n{% admonition type=\"danger\" name=\"Version Header\" %}\n  The Payment Authorization resource requires that you send through the `X-Belvo-API-Resource-Version` header set to `Payments-BR.V2`.\n{% /admonition %}"
     },
     {
       "name": "Biometric payments Widget Access Token (Brazil)",
@@ -113,6 +113,10 @@
     {
       "name": "Charges (Brazil)",
       "description": "You can use the Charges resource to get details over a single charge or to list all charges associated with a payment intent.\n"
+    },
+    {
+      "name": "Collection Instructions (Brazil)",
+      "description": "{% admonition type=\"info\" name=\"Beta\" %}\n  Smart Collections is currently in Beta. As such, minor changes or bugs may occur. If you encounter any issues, please contact your Belvo representative.\n{% /admonition %}\n\nA collection instruction tells Belvo which amounts you want to collect from a user, and when. It is the first phase of Smart Collections in Brazil.\n\nYou create an instruction for a user's Open Finance Data Aggregation Link, with one or more **items**. Each item has an `amount` and one or more **collection windows** (`collection_policies`). While a window is open, Belvo checks the balances of the user's accounts several times a day. When one account has enough balance for an item, Belvo sends you the `item_ready_to_charge` webhook, and you create the Charge yourself using Payments (Brazil).\n\nThese endpoints use your Belvo API keys (`secretId` and `secretPassword`), like the rest of the aggregation API. They don't require a version header.\n\nFor the statuses, the webhook, and the full flow, see the <a href=\"https://developers.belvo.com/products/smart_collections_brazil/smart-collections-statuses-and-webhooks\" target=\"_blank\">Smart Collections statuses and webhooks</a> article.\n"
     }
   ],
   "paths": {
@@ -9027,6 +9031,351 @@
         }
       }
     },
+    "/api/collection-instructions/": {
+      "post": {
+        "tags": [
+          "Collection Instructions (Brazil)"
+        ],
+        "operationId": "CreateCollectionInstructionBrazil",
+        "summary": "Create a collection instruction",
+        "description": "Create a collection instruction for a user's Link. While an item's collection window is open, Belvo checks the balances of the user's accounts several times a day. When one account has at least the item's `amount` plus BRL 0.01, Belvo sets the item to `CHARGE_SETTLED` and sends you the `item_ready_to_charge` webhook. You then create the Charge yourself, using Payments (Brazil). For every item status and the webhook payload, see the <a href=\"https://developers.belvo.com/products/smart_collections_brazil/smart-collections-statuses-and-webhooks\" target=\"_blank\">Smart Collections statuses and webhooks</a> article.\n\nBefore you send the request, check that:\n\n  - The `link_id` is an active, confirmed Link of your organization, with exactly one data consent.\n  - Every item has at least one collection window that ends in the future. If one item doesn't, Belvo rejects the whole request.\n  - Each policy `amount` is the same as its item's `amount`. Belvo doesn't use the policy `amount` yet.\n\nThis request is not idempotent, and `external_id` is not checked for uniqueness. If you retry after a timeout, first list your collection instructions to check whether the first request created one.\n\n**Errors:** Belvo returns a `400` error only for problems with `link_id` or a body that is not valid JSON. Any other problem returns a `500` error, including a body that doesn't match the schema, an item with no window that ends in the future, a Link that doesn't have exactly one data consent, and a failure to read the Link's accounts.\n",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CollectionInstructionRequest"
+              },
+              "examples": {
+                "CollectionInstructionRequest": {
+                  "$ref": "#/components/examples/CollectionInstructionRequest"
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CollectionInstructionResponse"
+                },
+                "examples": {
+                  "CollectionInstructionResponse": {
+                    "$ref": "#/components/examples/CollectionInstructionResponse"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/400_collection_instructions_error"
+          },
+          "401": {
+            "$ref": "#/components/responses/401_unauthorized_error"
+          },
+          "403": {
+            "$ref": "#/components/responses/403_permission_denied_error"
+          },
+          "408": {
+            "$ref": "#/components/responses/408_request_timeout_error"
+          },
+          "500": {
+            "$ref": "#/components/responses/500_server_error"
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "Collection Instructions (Brazil)"
+        ],
+        "operationId": "ListCollectionInstructionsBrazil",
+        "summary": "List collection instructions",
+        "description": "List the collection instructions of your organization. The response is an array of summaries without the items. To see the items and their statuses, get the instruction's details.\n\nThe response is **not paginated**: it returns every instruction that matches your filters, in no guaranteed order. Use `status`, `consent_id`, `created_after`, and `created_before` to keep the response small. Belvo ignores any other query parameter.\n\n**Errors:** A filter value that is not valid (for example, an unknown `status` or a date that is not `YYYY-MM-DD`) returns a `500` error.\n",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/status_collection-instructions"
+          },
+          {
+            "$ref": "#/components/parameters/consent_id_collection-instructions"
+          },
+          {
+            "$ref": "#/components/parameters/created_after_collection-instructions"
+          },
+          {
+            "$ref": "#/components/parameters/created_before_collection-instructions"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Ok",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/CollectionInstructionSummary"
+                  }
+                },
+                "examples": {
+                  "CollectionInstructionListResponse": {
+                    "$ref": "#/components/examples/CollectionInstructionListResponse"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/401_unauthorized_error"
+          },
+          "403": {
+            "$ref": "#/components/responses/403_permission_denied_error"
+          },
+          "408": {
+            "$ref": "#/components/responses/408_request_timeout_error"
+          },
+          "500": {
+            "$ref": "#/components/responses/500_server_error"
+          }
+        }
+      }
+    },
+    "/api/collection-instructions/{instruction_id}/": {
+      "get": {
+        "tags": [
+          "Collection Instructions (Brazil)"
+        ],
+        "operationId": "DetailCollectionInstructionBrazil",
+        "summary": "Get a collection instruction's details",
+        "description": "Get a collection instruction with all of its items and their collection windows. Use it to check each item's `status`, for example when you miss an `item_ready_to_charge` webhook or to find items that ended as `POLICY_EXPIRED`, `CHARGE_REJECTED`, or `FAILED` (Belvo sends no webhook for these statuses).\n\nThe instruction's own `status` stays `PROCESSING` until you cancel it, even after every item reaches a final status.\n\n**Errors:** An `instruction_id` that doesn't exist or doesn't belong to your organization returns a `500` error. An `instruction_id` that is not a UUID returns a `404` error.\n",
+        "parameters": [
+          {
+            "name": "instruction_id",
+            "in": "path",
+            "required": true,
+            "description": "The `id` of the collection instruction you want to get.",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "example": "c2a6f1d4-7b3e-4f5a-9c8d-1e2f3a4b5c6d"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Ok",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CollectionInstructionResponse"
+                },
+                "examples": {
+                  "CollectionInstructionDetailResponse": {
+                    "$ref": "#/components/examples/CollectionInstructionDetailResponse"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/401_unauthorized_error"
+          },
+          "403": {
+            "$ref": "#/components/responses/403_permission_denied_error"
+          },
+          "404": {
+            "$ref": "#/components/responses/404_route_not_found_error"
+          },
+          "408": {
+            "$ref": "#/components/responses/408_request_timeout_error"
+          },
+          "500": {
+            "$ref": "#/components/responses/500_server_error"
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "Collection Instructions (Brazil)"
+        ],
+        "operationId": "PatchCollectionInstructionBrazil",
+        "summary": "Cancel a collection instruction",
+        "description": "Cancel a collection instruction. Send the request **without a body**. Belvo sets the instruction to `CANCELLED` and cancels every item that is still `PENDING` or `PROCESSING`. Items that already reached a final status, such as `CHARGE_SETTLED` or `COMPLETED`, keep their status. Cancelling cannot be undone.\n\nTo stop monitoring only one item, cancel the item instead (`PATCH /api/collection-instructions/{instruction_id}/items/{item_id}/`).\n\nBelvo doesn't check the instruction's current status, so cancelling an instruction that is already `CANCELLED` returns `200` again.\n\n**Errors:** An `instruction_id` that doesn't exist or doesn't belong to your organization returns a `500` error. An `instruction_id` that is not a UUID returns a `404` error.\n",
+        "parameters": [
+          {
+            "name": "instruction_id",
+            "in": "path",
+            "required": true,
+            "description": "The `id` of the collection instruction you want to cancel.",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "example": "c2a6f1d4-7b3e-4f5a-9c8d-1e2f3a4b5c6d"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Ok",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CollectionInstructionResponse"
+                },
+                "examples": {
+                  "CollectionInstructionCancelledResponse": {
+                    "$ref": "#/components/examples/CollectionInstructionCancelledResponse"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/401_unauthorized_error"
+          },
+          "403": {
+            "$ref": "#/components/responses/403_permission_denied_error"
+          },
+          "404": {
+            "$ref": "#/components/responses/404_route_not_found_error"
+          },
+          "408": {
+            "$ref": "#/components/responses/408_request_timeout_error"
+          },
+          "500": {
+            "$ref": "#/components/responses/500_server_error"
+          }
+        }
+      }
+    },
+    "/api/collection-instructions/{instruction_id}/items/{item_id}/": {
+      "patch": {
+        "tags": [
+          "Collection Instructions (Brazil)"
+        ],
+        "operationId": "PatchCollectionInstructionItemBrazil",
+        "summary": "Cancel a collection instruction item",
+        "description": "Cancel one item of a collection instruction. Send the request **without a body**. Belvo sets the item to `CANCELLED` and stops checking balances for it. The instruction and its other items are not changed, even if this was the last active item.\n\nYou can only cancel an item while it is `PENDING` or `PROCESSING`.\n\n**Errors:** Belvo returns a `500` error when the instruction or the item doesn't exist, the item doesn't belong to the instruction, the instruction doesn't belong to your organization, or the item isn't in a status that allows this operation. An ID that is not a UUID returns a `404` error.\n",
+        "parameters": [
+          {
+            "name": "instruction_id",
+            "in": "path",
+            "required": true,
+            "description": "The `id` of the collection instruction that the item belongs to.",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "example": "c2a6f1d4-7b3e-4f5a-9c8d-1e2f3a4b5c6d"
+            }
+          },
+          {
+            "name": "item_id",
+            "in": "path",
+            "required": true,
+            "description": "The `id` of the item you want to cancel.",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "example": "6512bd43-d9ca-4e6f-8a1b-c3d2e1f0a9b8"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Ok",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CollectionItemResponse"
+                },
+                "examples": {
+                  "CollectionInstructionItemCancelledResponse": {
+                    "$ref": "#/components/examples/CollectionInstructionItemCancelledResponse"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/401_unauthorized_error"
+          },
+          "403": {
+            "$ref": "#/components/responses/403_permission_denied_error"
+          },
+          "404": {
+            "$ref": "#/components/responses/404_route_not_found_error"
+          },
+          "408": {
+            "$ref": "#/components/responses/408_request_timeout_error"
+          },
+          "500": {
+            "$ref": "#/components/responses/500_server_error"
+          }
+        }
+      }
+    },
+    "/api/items/complete/": {
+      "patch": {
+        "tags": [
+          "Collection Instructions (Brazil)"
+        ],
+        "operationId": "PatchCollectionInstructionItemCompleteBrazil",
+        "summary": "Mark a collection instruction item as complete",
+        "description": "Mark an item as complete when you no longer need Belvo to monitor it, for example because the user paid the amount outside Belvo. Belvo sets the item to `COMPLETED` and stops checking balances for it.\n\nIdentify the item with exactly one of `item_id` or `external_id`. We recommend `item_id`: Belvo searches `external_id` across all the items of your organization, and the request fails if more than one item has the same value.\n\nYou can only mark an item as complete while it is `PENDING`. An item that is `PROCESSING` (a balance check is running) or already in a final status, including `CHARGE_SETTLED`, can't be marked as complete.\n\n**Errors:** Belvo returns a `400` error only when the body is not valid JSON. It returns a `500` error when you send both or neither of `item_id` and `external_id`, when no item of your organization matches, when more than one item has the `external_id`, or when the item isn't in a status that allows this operation.\n",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ItemCompleteRequest"
+              },
+              "examples": {
+                "ItemCompleteRequest": {
+                  "$ref": "#/components/examples/ItemCompleteRequest"
+                },
+                "ItemCompleteByExternalIdRequest": {
+                  "$ref": "#/components/examples/ItemCompleteByExternalIdRequest"
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Ok",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CollectionItemResponse"
+                },
+                "examples": {
+                  "ItemCompleteResponse": {
+                    "$ref": "#/components/examples/ItemCompleteResponse"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/400_collection_instructions_error"
+          },
+          "401": {
+            "$ref": "#/components/responses/401_unauthorized_error"
+          },
+          "403": {
+            "$ref": "#/components/responses/403_permission_denied_error"
+          },
+          "408": {
+            "$ref": "#/components/responses/408_request_timeout_error"
+          },
+          "500": {
+            "$ref": "#/components/responses/500_server_error"
+          }
+        }
+      }
+    },
     "/payments/br/institutions/": {
       "get": {
         "tags": [
@@ -10538,14 +10887,8 @@
           "Payment Authorizations (Brazil)"
         ],
         "operationId": "CreatePaymentAuthorizationBrazil",
-        "x-badges": [
-          {
-            "name": "Coming Soon",
-            "position": "before"
-          }
-        ],
         "summary": "Create a new Payment Authorization",
-        "description": "{% admonition type=\"warning\" name=\"Coming Soon\" %}\n  This endpoint is currently undergoing development.. As such, minor changes or bugs may occur. If you encounter any issues, please contact your Belvo representative.\n{% /admonition %}\n\nCreate a Payment Authorization.\n",
+        "description": "Create a Payment Authorization. The request body depends on the `payment_method`. At present, only Smart Transfers (`PIX_OF_SMART_TRANSFERS`) is available. The Immediate (`PIX_OF_IMMEDIATE`) and Scheduled (`PIX_OF_SCHEDULED`) payment methods aren't available yet.\n\nFor Smart Transfers (`PIX_OF_SMART_TRANSFERS`):\n  1. Create the authorization. The response includes `payment_method_configuration.authorization_url`.\n  2. Redirect your user to the `authorization_url` to approve the authorization at their institution.\n  3. Wait for the `PAYMENT_AUTHORIZATION` webhook with the status set to `AUTHORIZED`.\n  4. Create each transfer with the [Create a Charge](https://developers.belvo.com/apis/belvoopenapispec/payment-authorizations-(brazil)/createpaymentauthorizationchargebrazil) endpoint.\n\nTo create a Smart Transfers authorization against a specific payer account, send `payer.account_details` (together with the required `payer.institution`). Your user can then only approve the authorization for that account. If you do not send it, your user selects the account at their institution.\n\n{% admonition type=\"warning\" name=\"Smart Transfers: same holder only\" %}\n  The beneficiary bank account must be held by the payer (the same CPF, or the same CNPJ root for businesses). Otherwise, the Payment Authorization is created with the `FAILED` status and the API returns a `500` error.\n{% /admonition %}\n",
         "parameters": [
           {
             "$ref": "#/components/parameters/header_version"
@@ -10562,6 +10905,9 @@
                   },
                   {
                     "$ref": "#/components/schemas/CreatePaymentAuthorizationScheduled"
+                  },
+                  {
+                    "$ref": "#/components/schemas/CreatePaymentAuthorizationSmartTransfers"
                   }
                 ]
               }
@@ -10575,6 +10921,11 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/PaymentAuthorization"
+                },
+                "examples": {
+                  "SmartTransfers": {
+                    "$ref": "#/components/examples/PaymentAuthorizationSmartTransfersResponse"
+                  }
                 }
               }
             }
@@ -10614,14 +10965,8 @@
           "Payment Authorizations (Brazil)"
         ],
         "operationId": "ListPaymentAuthorizationsBrazil",
-        "x-badges": [
-          {
-            "name": "Coming Soon",
-            "position": "before"
-          }
-        ],
         "summary": "List all Payment Authorizations",
-        "description": "{% admonition type=\"warning\" name=\"Coming Soon\" %}\n  This endpoint is currently undergoing development.. As such, minor changes or bugs may occur. If you encounter any issues, please contact your Belvo representative.\n{% /admonition %}\n\nList all Payment Authorizations associated with your Belvo account.\n",
+        "description": "List all Payment Authorizations associated with your Belvo account.\n",
         "parameters": [
           {
             "$ref": "#/components/parameters/header_version"
@@ -10756,14 +11101,8 @@
           "Payment Authorizations (Brazil)"
         ],
         "operationId": "DetailPaymentAuthorizationBrazil",
-        "x-badges": [
-          {
-            "name": "Coming Soon",
-            "position": "before"
-          }
-        ],
         "summary": "Get details about a Payment Authorization",
-        "description": "{% admonition type=\"warning\" name=\"Coming Soon\" %}\n  This endpoint is currently undergoing development.. As such, minor changes or bugs may occur. If you encounter any issues, please contact your Belvo representative.\n{% /admonition %}\n\nGet the details about a specific Payment Authorization.\n",
+        "description": "Get the details about a specific Payment Authorization.\n",
         "parameters": [
           {
             "$ref": "#/components/parameters/header_version"
@@ -10807,6 +11146,94 @@
             "$ref": "#/components/responses/500_unexpected_error"
           }
         }
+      },
+      "patch": {
+        "tags": [
+          "Payment Authorizations (Brazil)"
+        ],
+        "operationId": "PatchPaymentAuthorizationBrazil",
+        "summary": "Change a Payment Authorization's beneficiary",
+        "description": "Change the beneficiary bank account of a Smart Transfers (`PIX_OF_SMART_TRANSFERS`) Payment Authorization. Charges that you create after the change are paid to the new bank account. The response is the complete, updated Payment Authorization.\n\nYou can only edit a Payment Authorization while its `status` is `AUTHORIZED`. Otherwise, you receive a `400` error (`The Payment Authorization is not authorized. It cannot be edited.`). Payment Authorizations with the `PIX_OF_IMMEDIATE` or `PIX_OF_SCHEDULED` payment method cannot be edited.\n\nIf the holder name of the new bank account is different from the current one, Belvo also updates the authorization at the payer's institution.\n\n{% admonition type=\"warning\" name=\"Same holder only\" %}\n  The new beneficiary bank account must have the same holder (`holder.identifier`) as the current beneficiary bank account. Otherwise, the request fails with a `500` error (`unexpected_error`) and the beneficiary is not changed. You also receive a `500` error if the institution does not accept the update.\n{% /admonition %}\n",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/header_version"
+          },
+          {
+            "name": "payment_authorization_id",
+            "required": true,
+            "in": "path",
+            "description": "The `payment-authorization.id` you want to edit.",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "example": "9fc68b84-f2d6-4142-b2ad-9d2d1ad70432"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/PatchPaymentAuthorizationSmartTransfers"
+                  }
+                ]
+              },
+              "examples": {
+                "SmartTransfers": {
+                  "$ref": "#/components/examples/PatchPaymentAuthorizationSmartTransfers"
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK - Payment Authorization updated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaymentAuthorization"
+                },
+                "examples": {
+                  "SmartTransfers": {
+                    "$ref": "#/components/examples/PaymentAuthorizationSmartTransfersEditedResponse"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/400_validation_error"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/401_unauthorized_error"
+          },
+          "403": {
+            "$ref": "#/components/responses/403_access_denied_error"
+          },
+          "404": {
+            "$ref": "#/components/responses/404_not_found_error"
+          },
+          "408": {
+            "$ref": "#/components/responses/408_request_timeout_error"
+          },
+          "500": {
+            "$ref": "#/components/responses/500_unexpected_error"
+          }
+        }
       }
     },
     "/payments/br/payment-authorizations/{payment_authorization_id}/cancel/": {
@@ -10815,14 +11242,8 @@
           "Payment Authorizations (Brazil)"
         ],
         "operationId": "CancelPaymentAuthorizationBrazil",
-        "x-badges": [
-          {
-            "name": "Coming Soon",
-            "position": "before"
-          }
-        ],
         "summary": "Cancel a Payment Authorization",
-        "description": "{% admonition type=\"warning\" name=\"Coming Soon\" %}\n  This endpoint is currently undergoing development.. As such, minor changes or bugs may occur. If you encounter any issues, please contact your Belvo representative.\n{% /admonition %}\n\nCancel a Payment Authorization\n\nWe respond with a `204 - No Content` and will inform you via webhook that the Payment Authorization was canceled successfully.\n\n{% admonition type=\"warning\" name=\"Cancellation Time Restrictions\" %}\nThe latest you can cancel a Payment Authorization is by 22:00:00 (GMT-3) on the day before the next Charge date. If you miss the cutoff time, the Payment Authorization will be cancelled, **but the Charge will still be processed**.\n{% /admonition %}\n",
+        "description": "Cancel a Payment Authorization\n\nWe respond with a `204 - No Content` and will inform you via webhook that the Payment Authorization was canceled successfully.\n\n{% admonition type=\"warning\" name=\"Cancellation Time Restrictions (Pix Autom\u00e1tico)\" %}\nFor Pix Autom\u00e1tico Payment Authorizations, the latest you can cancel a Payment Authorization is by 22:00:00 (GMT-3) on the day before the next Charge date. This restriction doesn't apply to Smart Transfers (see below). If you miss the cutoff time, the Payment Authorization will be cancelled, **but the Charge will still be processed**.\n{% /admonition %}\n\n{% admonition type=\"info\" name=\"Smart Transfers\" %}\n  You can cancel a Smart Transfers (`PIX_OF_SMART_TRANSFERS`) Payment Authorization only while its `status` is `AUTHORIZED`. Otherwise, you receive a `400` error. After you cancel it, the status changes to `REVOKED` asynchronously: wait for the `PAYMENT_AUTHORIZATION` webhook (or check the authorization) to confirm it.\n{% /admonition %}\n",
         "parameters": [
           {
             "$ref": "#/components/parameters/header_version"
@@ -10875,25 +11296,110 @@
       }
     },
     "/payments/br/payment-authorizations/{payment_authorization_id}/charges/": {
+      "post": {
+        "tags": [
+          "Payment Authorizations (Brazil)"
+        ],
+        "operationId": "CreatePaymentAuthorizationChargeBrazil",
+        "summary": "Create a Charge",
+        "description": "Create a Charge for a Payment Authorization. At present, you can create Charges only for Smart Transfers (`PIX_OF_SMART_TRANSFERS`) authorizations, and only while the authorization is `AUTHORIZED`. Otherwise, you receive a `400` error (`Payment Authorization is not AUTHORIZED.`).\n\nA Charge moves from `PENDING` to `SCHEDULED` to `SETTLED`, or ends as `FAILED` or `CANCELED`. Belvo notifies you of status changes by webhook. `SETTLED` confirms that the payer's account was debited.\n\n{% admonition type=\"warning\" name=\"Rejected Charges still return 201\" %}\n  If the institution rejects the Charge immediately, the API still responds with `201 - Created`, with the Charge `status` set to `FAILED` and the reason in `status_reason_code`. No webhook is sent for this rejection, so always check the `status` in the response.\n{% /admonition %}\n",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/header_version"
+          },
+          {
+            "name": "payment_authorization_id",
+            "required": true,
+            "in": "path",
+            "description": "The `payment-authorization.id` the Charge belongs to.",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "example": "9fc68b84-f2d6-4142-b2ad-9d2d1ad70432"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/CreateChargeSmartTransfers"
+                  }
+                ]
+              },
+              "examples": {
+                "SmartTransfers": {
+                  "$ref": "#/components/examples/CreateChargeSmartTransfers"
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "OK - Charge created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChargeV2"
+                },
+                "examples": {
+                  "SmartTransfers": {
+                    "$ref": "#/components/examples/ChargeSmartTransfersResponse"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/400_validation_error"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/401_unauthorized_error"
+          },
+          "403": {
+            "$ref": "#/components/responses/403_access_denied_error"
+          },
+          "404": {
+            "$ref": "#/components/responses/404_not_found_error"
+          },
+          "408": {
+            "$ref": "#/components/responses/408_request_timeout_error"
+          },
+          "500": {
+            "$ref": "#/components/responses/500_unexpected_error"
+          }
+        }
+      },
       "get": {
         "tags": [
           "Payment Authorizations (Brazil)"
         ],
         "operationId": "ListPaymentAuthorizationChargesBrazil",
-        "x-badges": [
-          {
-            "name": "Coming Soon",
-            "position": "before"
-          }
-        ],
         "summary": "List all Charges for a Payment Authorization",
-        "description": "{% admonition type=\"warning\" name=\"Coming Soon\" %}\n  This endpoint is currently undergoing development.. As such, minor changes or bugs may occur. If you encounter any issues, please contact your Belvo representative.\n{% /admonition %}\n\nList all Charges associated with a Payment Authorization\n",
+        "description": "List all Charges associated with a Payment Authorization\n",
         "parameters": [
+          {
+            "$ref": "#/components/parameters/header_version"
+          },
           {
             "name": "payment_authorization_id",
             "required": true,
             "in": "path",
-            "description": "The `payment-authorization.id` the charges belong to.",
+            "description": "The `payment-authorization.id` the Charges belong to.",
             "schema": {
               "type": "string",
               "format": "uuid",
@@ -10912,7 +11418,7 @@
             "description": "Return results only for this value.",
             "schema": {
               "type": "string",
-              "example": "SUCCEEDED"
+              "example": "SETTLED"
             }
           },
           {
@@ -10921,7 +11427,7 @@
             "description": "Return results for listed status.",
             "schema": {
               "type": "string",
-              "example": "PENDING,SUCCEEDED"
+              "example": "PENDING,SETTLED"
             }
           }
         ],
@@ -10940,7 +11446,7 @@
                       "properties": {
                         "results": {
                           "type": "array",
-                          "description": "Array of charge objects.",
+                          "description": "Array of Charge objects.",
                           "items": {
                             "$ref": "#/components/schemas/ChargeV2"
                           }
@@ -10976,14 +11482,8 @@
           "Payment Authorizations (Brazil)"
         ],
         "operationId": "DetailPaymentAuthorizationChargeBrazil",
-        "x-badges": [
-          {
-            "name": "Coming Soon",
-            "position": "before"
-          }
-        ],
         "summary": "Get details about a Charge for a Payment Authorization",
-        "description": "{% admonition type=\"warning\" name=\"Coming Soon\" %}\n  This endpoint is currently undergoing development.. As such, minor changes or bugs may occur. If you encounter any issues, please contact your Belvo representative.\n{% /admonition %}\n\nGet the details about a specific Charge associated with a Payment Authorization.\n",
+        "description": "Get the details about a specific Charge associated with a Payment Authorization.\n",
         "parameters": [
           {
             "$ref": "#/components/parameters/header_version"
@@ -11053,7 +11553,7 @@
           }
         ],
         "summary": "Retry a failed Charge for a Payment Authorization",
-        "description": "{% admonition type=\"warning\" name=\"Coming Soon\" %}\n  This endpoint is currently undergoing development.. As such, minor changes or bugs may occur. If you encounter any issues, please contact your Belvo representative.\n{% /admonition %}\n\nRetry a failed Charge for a given Payment Authorization.\n\n{% admonition type=\"warning\" name=\"Additional documentation\" %}\n  Please make sure to read the dedicated Retrying Charges and Linked Charges documentation before attempting to retry a charge.\n{% /admonition %}\n",
+        "description": "{% admonition type=\"warning\" name=\"Coming Soon\" %}\n  This endpoint isn't available yet. It applies only to Pix Autom\u00e1tico Payment Authorizations, which aren't available yet. You cannot use it for Smart Transfers (`PIX_OF_SMART_TRANSFERS`) Charges.\n{% /admonition %}\n\nRetry a failed Charge for a given Payment Authorization.\n\n{% admonition type=\"warning\" name=\"Additional documentation\" %}\n  Please make sure to read the dedicated Retrying Charges and Linked Charges documentation before attempting to retry a Charge.\n{% /admonition %}\n\n{% admonition type=\"info\" name=\"Not available for Smart Transfers\" %}\n  You cannot retry Charges of Smart Transfers (`PIX_OF_SMART_TRANSFERS`) authorizations. To transfer the funds again, create a new Charge with the [Create a Charge](https://developers.belvo.com/apis/belvoopenapispec/payment-authorizations-(brazil)/createpaymentauthorizationchargebrazil) endpoint.\n{% /admonition %}\n",
         "parameters": [
           {
             "$ref": "#/components/parameters/header_version"
@@ -11134,14 +11634,8 @@
           "Payment Authorizations (Brazil)"
         ],
         "operationId": "CancelPaymentAuthorizationChargeBrazil",
-        "x-badges": [
-          {
-            "name": "Coming Soon",
-            "position": "before"
-          }
-        ],
         "summary": "Cancel a scheduled Charge",
-        "description": "{% admonition type=\"warning\" name=\"Coming Soon\" %}\n  This endpoint is currently undergoing development.. As such, minor changes or bugs may occur. If you encounter any issues, please contact your Belvo representative.\n{% /admonition %}\n\nCancel a scheduled Charge.\n\nWe respond with a `204 - No Content` and will inform you via webhook that the charge was canceled successfully.\n\n{% admonition type=\"warning\" name=\"Cancellation Time Restriction\" %}\n  The latest you can cancel a scheduled Charge is by 22:00:00 (GMT-3) on the day before the Charge date. If you miss the cutoff time, you will receive an API error from Belvo and the payment will go through.\n{% /admonition %}\n",
+        "description": "Cancel a scheduled Charge.\n\nWe respond with a `204 - No Content` and will inform you via webhook that the Charge was canceled successfully.\n\n{% admonition type=\"warning\" name=\"Cancellation Time Restriction (Pix Autom\u00e1tico)\" %}\n  For Pix Autom\u00e1tico Charges, the latest you can cancel a scheduled Charge is by 22:00:00 (GMT-3) on the day before the Charge date. If you miss the cutoff time, you will receive an API error from Belvo and the payment will go through. This restriction doesn't apply to Smart Transfers (see below).\n{% /admonition %}\n\n{% admonition type=\"info\" name=\"Smart Transfers\" %}\n  For Smart Transfers (`PIX_OF_SMART_TRANSFERS`) Charges, you can cancel a Charge when all of the following are true:\n    - The Charge `status` is `PENDING` or `SCHEDULED`.\n    - It is before the Charge `date` (Bras\u00edlia time): the cutoff is 23:59:59 (GMT-3) on the day before the Charge date. A Charge dated today cannot be canceled.\n    - The Payment Authorization is `AUTHORIZED`.\n{% /admonition %}\n",
         "parameters": [
           {
             "$ref": "#/components/parameters/header_version"
@@ -13704,6 +14198,47 @@
           }
         }
       },
+      "status_collection-instructions": {
+        "name": "status",
+        "in": "query",
+        "required": false,
+        "description": "Return only collection instructions with this status.",
+        "schema": {
+          "$ref": "#/components/schemas/EnumCollectionInstructionStatus"
+        }
+      },
+      "consent_id_collection-instructions": {
+        "name": "consent_id",
+        "in": "query",
+        "required": false,
+        "description": "Return only collection instructions for this data consent. Use the `consent_id` value from a previous list response.",
+        "schema": {
+          "type": "string",
+          "example": "0b7c3f2e-9a41-4d8b-8e6f-3c2d1a5b7e90"
+        }
+      },
+      "created_after_collection-instructions": {
+        "name": "created_after",
+        "in": "query",
+        "required": false,
+        "description": "Return only collection instructions created on or after this date (`YYYY-MM-DD`), from 00:00 UTC.",
+        "schema": {
+          "type": "string",
+          "format": "date",
+          "example": "2026-11-01"
+        }
+      },
+      "created_before_collection-instructions": {
+        "name": "created_before",
+        "in": "query",
+        "required": false,
+        "description": "Return only collection instructions created before this date (`YYYY-MM-DD`). The date itself is excluded; the filter stops at 00:00 UTC on this date.",
+        "schema": {
+          "type": "string",
+          "format": "date",
+          "example": "2026-12-01"
+        }
+      },
       "name__payments": {
         "name": "name",
         "in": "query",
@@ -13793,7 +14328,7 @@
       "header_version": {
         "name": "X-Belvo-API-Resource-Version",
         "in": "header",
-        "description": "Header indicating which version of the Payment API you want to use. Currently this is only applicable for Bank Accounts, Customers, and Payment Authorizations in Brazil. In the case that you are using our Payment Authorizations product, then you **must** send through this header set to `Payments-BR.V2`.\n\n{% admonition type=\"warning\" name=\"Coming Soon\" %}\n  This version is in Coming Soon. As such, minor changes or bugs may occur. If you encounter any issues, please contact your Belvo representative.\n{% /admonition %}\n",
+        "description": "Header indicating which version of the Payment API you want to use. Currently this is only applicable for Bank Accounts, Customers, and Payment Authorizations in Brazil. In the case that you are using our Payment Authorizations product (including Smart Transfers authorizations and their Charges), then you **must** send through this header set to `Payments-BR.V2`.\n",
         "schema": {
           "type": "string",
           "enum": [
@@ -15654,7 +16189,7 @@
           "scopes": {
             "type": "string",
             "description": "The scopes parameter contains a list of permissions that allow your to create a link for the user. This is a required parameter and must be sent exactly as shown.\n",
-            "example": "read_institutions,write_links,read_consents,write_consents,write_consent_callback,delete_consents"
+            "example": "read_institutions,write_links,read_links,read_consents,write_consents,write_consent_callback,delete_consents"
           },
           "fetch_resources": {
             "$ref": "#/components/schemas/fetch_resources_ofda_brazil"
@@ -29427,6 +29962,432 @@
           }
         }
       },
+      "EnumCollectionInstructionStatus": {
+        "type": "string",
+        "enum": [
+          "PROCESSING",
+          "COMPLETED",
+          "CANCELLED"
+        ],
+        "description": "The status of the collection instruction. Can be one of:\n\n  - `PROCESSING`: The instruction was created. It stays in this status until you cancel it, even after every item has reached a final status. Check each item's `status` to see how monitoring ended.\n  - `COMPLETED`: Reserved for future use. Belvo does not currently set this status.\n  - `CANCELLED`: You cancelled the instruction. Any items that were still `PENDING` or `PROCESSING` were cancelled too.\n",
+        "example": "PROCESSING"
+      },
+      "CollectionInstructionSummary": {
+        "type": "object",
+        "title": "CollectionInstructionSummary",
+        "description": "A collection instruction as returned by the list endpoint. It does not include the items; get the instruction's details to see them.",
+        "required": [
+          "id",
+          "link_id",
+          "consent_id",
+          "status",
+          "created_at",
+          "updated_at"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The unique identifier of the collection instruction.",
+            "example": "c2a6f1d4-7b3e-4f5a-9c8d-1e2f3a4b5c6d"
+          },
+          "link_id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The `link.id` whose accounts Belvo monitors for this instruction.",
+            "example": "3b979abb-fd60-4d15-a655-8f462ca4ea8f"
+          },
+          "consent_id": {
+            "type": "string",
+            "nullable": true,
+            "description": "The ID of the Open Finance data consent that Belvo found for the Link when you created the instruction. You can use this value in the `consent_id` filter.",
+            "example": "0b7c3f2e-9a41-4d8b-8e6f-3c2d1a5b7e90"
+          },
+          "status": {
+            "$ref": "#/components/schemas/EnumCollectionInstructionStatus"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "The date and time, in ISO-8601 format (UTC), when Belvo created the instruction.",
+            "example": "2026-11-04T14:30:12.418230Z"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "The date and time, in ISO-8601 format (UTC), when the instruction's status last changed.",
+            "example": "2026-11-04T14:30:12.418230Z"
+          }
+        }
+      },
+      "PermissionDeniedError": {
+        "type": "object",
+        "title": "Permission Denied",
+        "description": "This error occurs when the API keys you used are not associated with a Belvo organization. The resource is scoped to your organization, so Belvo cannot process the request.\n",
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "A unique error code (`permission_denied`) that allows you to classify and handle the error programmatically.\n",
+            "example": "permission_denied"
+          },
+          "message": {
+            "type": "string",
+            "description": "A short description of the error. For `permission_denied` errors, the description is:\n\n  - `You do not have permission to perform this action.`\n",
+            "example": "You do not have permission to perform this action."
+          },
+          "request_id": {
+            "$ref": "#/components/schemas/request_id"
+          }
+        }
+      },
+      "ServerError": {
+        "type": "object",
+        "title": "Server Error",
+        "description": "This error occurs when the service behind this endpoint could not complete the request. Belvo returns the same generic error for every cause, so the response does not say which one it was.\n",
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "A unique error code (`server_error`) that allows you to classify and handle the error programmatically.\n",
+            "example": "server_error"
+          },
+          "message": {
+            "type": "string",
+            "description": "A short description of the error. For `server_error` errors, the description is:\n\n  - `Server error (500)`\n",
+            "example": "Server error (500)"
+          },
+          "request_id": {
+            "$ref": "#/components/schemas/request_id"
+          }
+        }
+      },
+      "CollectionPolicyRequest": {
+        "type": "object",
+        "title": "CollectionPolicyRequest",
+        "description": "A collection window, during which Belvo checks the user's balances for the item.",
+        "required": [
+          "start_date",
+          "end_date",
+          "amount"
+        ],
+        "properties": {
+          "start_date": {
+            "type": "string",
+            "format": "date",
+            "description": "The first day of the window (`YYYY-MM-DD`). The window opens at 00:00 UTC on this date.",
+            "example": "2026-11-05"
+          },
+          "end_date": {
+            "type": "string",
+            "format": "date",
+            "description": "The last day of the window (`YYYY-MM-DD`), inclusive. The window closes at the end of this date, in UTC.",
+            "example": "2026-11-10"
+          },
+          "amount": {
+            "type": "string",
+            "pattern": "^\\d+(\\.\\d{1,2})?$",
+            "description": "The amount for this window, in BRL, as a decimal string.\n\n**Note:** Belvo stores this value but does not use it yet. The balance check always uses the item's `amount`, so set this field to the same value as the item's `amount`.\n",
+            "example": "150.00"
+          }
+        }
+      },
+      "CollectionItemRequest": {
+        "type": "object",
+        "title": "CollectionItemRequest",
+        "description": "An amount to collect, with the collection windows during which Belvo checks the user's balances for it.",
+        "required": [
+          "amount",
+          "collection_policies"
+        ],
+        "properties": {
+          "amount": {
+            "type": "string",
+            "pattern": "^\\d+(\\.\\d{1,2})?$",
+            "description": "The amount to collect, in BRL, as a decimal string.\n\nBelvo considers an account ready to charge when its balance is at least this amount plus BRL 0.01. Belvo checks each account on its own and does not add balances across accounts.\n",
+            "example": "150.00"
+          },
+          "external_id": {
+            "type": "string",
+            "nullable": true,
+            "description": "Your own reference for this item, such as an invoice or installment number. Belvo returns it in the `item_ready_to_charge` webhook.\n\nBelvo does not check that this value is unique, and it is not an idempotency key: if you send the same request twice, Belvo creates two instructions. Send `null` or omit the field if you don't need it.\n",
+            "example": "invoice-2026-11-0042"
+          },
+          "collection_policies": {
+            "type": "array",
+            "minItems": 1,
+            "description": "The collection windows for this item. Belvo checks balances only while a window is open.\n\nAt least one window must end in the future when you create the instruction.\n",
+            "items": {
+              "$ref": "#/components/schemas/CollectionPolicyRequest"
+            }
+          }
+        }
+      },
+      "CollectionInstructionRequest": {
+        "type": "object",
+        "title": "CollectionInstructionRequest",
+        "description": "The request body to create a collection instruction, with the Link to monitor and one or more items to collect.",
+        "required": [
+          "link_id",
+          "items"
+        ],
+        "properties": {
+          "link_id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The `link.id` of the user's Open Finance Data Aggregation Link. Belvo reads the balances of the accounts shared through this Link.\n\nThe Link must belong to your organization, be active, and be confirmed. It must also have exactly one data consent.\n",
+            "example": "3b979abb-fd60-4d15-a655-8f462ca4ea8f"
+          },
+          "items": {
+            "type": "array",
+            "minItems": 1,
+            "description": "The amounts you want to collect. Belvo monitors each item separately and sends a separate webhook for each one.",
+            "items": {
+              "$ref": "#/components/schemas/CollectionItemRequest"
+            }
+          }
+        }
+      },
+      "EnumCollectionItemStatus": {
+        "type": "string",
+        "enum": [
+          "PENDING",
+          "PROCESSING",
+          "CHARGE_SETTLED",
+          "POLICY_EXPIRED",
+          "CHARGE_REJECTED",
+          "FAILED",
+          "COMPLETED",
+          "CANCELLED"
+        ],
+        "description": "The status of the collection instruction item. Can be one of:\n\n  - `PENDING`: The item is waiting for its next scheduled balance check. Every new item starts in this status.\n  - `PROCESSING`: A balance check for the item is in progress. After the check, the item returns to `PENDING` if no account had enough balance and a collection window is still open.\n  - `CHARGE_SETTLED`: One of the user's accounts had enough balance, and Belvo sent you the `item_ready_to_charge` webhook. Monitoring stops. This status does **not** mean that a payment was made: you create the Charge yourself, using Payments (Brazil). If Belvo can't deliver the webhook, the item still moves to this status, so also check the instruction's details regularly.\n  - `POLICY_EXPIRED`: All of the item's collection windows ended before any account had enough balance. Belvo does not send a webhook for this status.\n  - `CHARGE_REJECTED`: Belvo could not read the balance of any of the user's accounts (for example, because the data consent is no longer valid). Belvo does not send a webhook for this status.\n  - `FAILED`: An internal error stopped monitoring. Belvo does not send a webhook for this status.\n  - `COMPLETED`: You marked the item as complete (for example, because you collected the amount outside Belvo), so Belvo stopped monitoring it.\n  - `CANCELLED`: You cancelled the item, or the whole collection instruction.\n\n`CHARGE_SETTLED`, `POLICY_EXPIRED`, `CHARGE_REJECTED`, `FAILED`, `COMPLETED`, and `CANCELLED` are final statuses.\n",
+        "example": "PENDING"
+      },
+      "CollectionPolicyResponse": {
+        "type": "object",
+        "title": "CollectionPolicy",
+        "description": "A collection window of an item, during which Belvo checks the user's balances.",
+        "required": [
+          "id",
+          "start_date",
+          "end_date",
+          "amount",
+          "created_at"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The unique identifier of the collection window.",
+            "example": "5d41402a-bc4b-4a76-b971-9d911017c592"
+          },
+          "start_date": {
+            "type": "string",
+            "format": "date",
+            "description": "The first day of the window (`YYYY-MM-DD`). The window opens at 00:00 UTC on this date.",
+            "example": "2026-11-05"
+          },
+          "end_date": {
+            "type": "string",
+            "format": "date",
+            "description": "The last day of the window (`YYYY-MM-DD`), inclusive. The window closes at the end of this date, in UTC.",
+            "example": "2026-11-10"
+          },
+          "amount": {
+            "type": "string",
+            "pattern": "^\\d+\\.\\d{2}$",
+            "description": "The amount you sent for this window, in BRL, as a decimal string. Belvo does not use this value yet; the balance check uses the item's `amount`.",
+            "example": "150.00"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "The date and time, in ISO-8601 format (UTC), when Belvo created the window.",
+            "example": "2026-11-04T14:30:12.418230Z"
+          }
+        }
+      },
+      "CollectionItemResponse": {
+        "type": "object",
+        "title": "CollectionInstructionItem",
+        "description": "An amount to collect within a collection instruction, with its status and collection windows.",
+        "required": [
+          "id",
+          "amount",
+          "external_id",
+          "status",
+          "created_at",
+          "updated_at",
+          "collection_policies"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The unique identifier of the item. Belvo sends it in the `item_ready_to_charge` webhook, and you use it to cancel the item or mark it as complete.",
+            "example": "8f14e45f-ceea-4e67-a3f2-2a1b9c3d7e10"
+          },
+          "amount": {
+            "type": "string",
+            "pattern": "^\\d+\\.\\d{2}$",
+            "description": "The amount to collect, in BRL, as a decimal string with two decimal places.",
+            "example": "150.00"
+          },
+          "external_id": {
+            "type": "string",
+            "nullable": true,
+            "description": "The reference you sent when you created the item. `null` if you didn't send one.",
+            "example": "invoice-2026-11-0042"
+          },
+          "status": {
+            "$ref": "#/components/schemas/EnumCollectionItemStatus"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "The date and time, in ISO-8601 format (UTC), when Belvo created the item.",
+            "example": "2026-11-04T14:30:12.418230Z"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "The date and time, in ISO-8601 format (UTC), when Belvo last updated the item. Belvo updates the item at every balance check, so for a `PENDING` item this is usually the time of its last check.",
+            "example": "2026-11-04T14:30:12.418230Z"
+          },
+          "collection_policies": {
+            "type": "array",
+            "description": "The collection windows of the item.",
+            "items": {
+              "$ref": "#/components/schemas/CollectionPolicyResponse"
+            }
+          }
+        }
+      },
+      "CollectionInstructionResponse": {
+        "type": "object",
+        "title": "CollectionInstruction",
+        "description": "A collection instruction, with all of its items and their collection windows.",
+        "required": [
+          "id",
+          "link_id",
+          "status",
+          "created_at",
+          "updated_at",
+          "items"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The unique identifier of the collection instruction. Use it to get or cancel the instruction.",
+            "example": "c2a6f1d4-7b3e-4f5a-9c8d-1e2f3a4b5c6d"
+          },
+          "link_id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The `link.id` whose accounts Belvo monitors for this instruction.",
+            "example": "3b979abb-fd60-4d15-a655-8f462ca4ea8f"
+          },
+          "status": {
+            "$ref": "#/components/schemas/EnumCollectionInstructionStatus"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "The date and time, in ISO-8601 format (UTC), when Belvo created the instruction.",
+            "example": "2026-11-04T14:30:12.418230Z"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "The date and time, in ISO-8601 format (UTC), when the instruction's status last changed.",
+            "example": "2026-11-04T14:30:12.418230Z"
+          },
+          "items": {
+            "type": "array",
+            "description": "The items of this instruction. The order of the items is not guaranteed.",
+            "items": {
+              "$ref": "#/components/schemas/CollectionItemResponse"
+            }
+          }
+        }
+      },
+      "CollectionInstructionsValidationError": {
+        "type": "object",
+        "title": "Collection Instructions Validation Error",
+        "description": "This error occurs when Belvo rejects a Collection Instructions request before processing it.\n",
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "A unique error code that allows you to classify and handle the error programmatically. Can be one of:\n\n  - `required`: `link_id` is missing from the request body.\n  - `invalid`: `link_id` is not a UUID, or it is not an active and confirmed Link of your organization.\n  - `null`: `link_id` is `null`.\n  - `parse_error`: the request body is not valid JSON.\n",
+            "example": "invalid"
+          },
+          "message": {
+            "type": "string",
+            "description": "A short description of the error. For example:\n\n  - `This field is required.`\n  - `Object with pk=3b979abb-fd60-4d15-a655-8f462ca4ea8f does not exist.`\n  - `Must be a valid UUID.`\n",
+            "example": "Object with pk=3b979abb-fd60-4d15-a655-8f462ca4ea8f does not exist."
+          },
+          "request_id": {
+            "$ref": "#/components/schemas/request_id"
+          },
+          "field": {
+            "type": "string",
+            "nullable": true,
+            "description": "The name of the field where the error was encountered. For `link_id` errors, the value is `link_id`.\n",
+            "example": "link_id"
+          }
+        }
+      },
+      "RouteNotFoundError": {
+        "type": "object",
+        "title": "Route Not Found Error",
+        "description": "This error occurs when the request path doesn't match any route. Belvo returns the same generic error for every path that doesn't match, so the response does not say which part of the path is wrong.\n",
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "A unique error code (`not_found`) that allows you to classify and handle the error programmatically.\n",
+            "example": "not_found"
+          },
+          "message": {
+            "type": "string",
+            "description": "A short description of the error. For this error, the description is:\n\n  - `Not found (404)`\n",
+            "example": "Not found (404)"
+          },
+          "request_id": {
+            "$ref": "#/components/schemas/request_id"
+          }
+        }
+      },
+      "ItemCompleteRequest": {
+        "type": "object",
+        "title": "ItemCompleteRequest",
+        "description": "Identifies the collection instruction item to mark as complete. Send exactly one of `item_id` or `external_id`.",
+        "oneOf": [
+          {
+            "title": "By item ID",
+            "required": [
+              "item_id"
+            ]
+          },
+          {
+            "title": "By external ID",
+            "required": [
+              "external_id"
+            ]
+          }
+        ],
+        "properties": {
+          "item_id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The `id` of the collection instruction item to mark as complete. We recommend this option.",
+            "example": "8f14e45f-ceea-4e67-a3f2-2a1b9c3d7e10"
+          },
+          "external_id": {
+            "type": "string",
+            "description": "The `external_id` you sent when you created the item.\n\nBelvo searches all the items of your organization, including items of older instructions. If more than one item has this `external_id`, the request fails. Use `item_id` if your `external_id` values can repeat.\n",
+            "example": "invoice-2026-11-0042"
+          }
+        }
+      },
       "paymentInstitutionBR": {
         "type": "object",
         "required": [
@@ -30317,7 +31278,7 @@
               "CANCELED",
               "FAILED"
             ],
-            "description": "The current status of the Charge. Can be one of the following values:\n\n  - `PENDING`\n  - `SCHEDULED`\n  - `SETTLED`\n  - `CANCELED`\n  - `FAILED`\n",
+            "description": "The current status of the Charge. Can be one of the following values:\n\n  - `PENDING`: the Charge was created and is being processed by the institution.\n  - `SCHEDULED`: the institution accepted the Charge and will process it on its `date`.\n  - `SETTLED`: the institution confirmed that the payer's account was debited.\n  - `CANCELED`: the Charge was canceled before it was processed.\n  - `FAILED`: the Charge was rejected or could not be processed. See `status_reason_code` for the reason.\n",
             "example": "PENDING"
           },
           "status_reason_code": {
@@ -30331,6 +31292,17 @@
             "nullable": true,
             "description": "Further information regarding the `status_reason_code`.\n",
             "example": null
+          },
+          "payment_authorization": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The Belvo ID of the Payment Authorization that the Charge belongs to.",
+            "example": "9fc68b84-f2d6-4142-b2ad-9d2d1ad70432"
+          },
+          "payment_method": {
+            "type": "string",
+            "description": "The payment method of the Payment Authorization that the Charge belongs to (for example, `PIX_OF_SMART_TRANSFERS`).",
+            "example": "PIX_OF_SMART_TRANSFERS"
           },
           "amount": {
             "type": "string",
@@ -33439,7 +34411,7 @@
       "PaymentConfigurationImmediate": {
         "type": "object",
         "title": "PIX_OF_IMMEDIATE",
-        "description": "Configuration details for the `PIX_OF_IMMEDIATE` payment method.",
+        "description": "Configuration details for the `PIX_OF_IMMEDIATE` payment method. `PIX_OF_IMMEDIATE` Payment Authorizations aren't available yet.",
         "properties": {
           "amount": {
             "type": "string",
@@ -33468,7 +34440,7 @@
       "PaymentConfigurationScheduled": {
         "type": "object",
         "title": "PIX_OF_SCHEDULED",
-        "description": "Configuration details for the `PIX_OF_SCHEDULED` payment method.",
+        "description": "Configuration details for the `PIX_OF_SCHEDULED` payment method. `PIX_OF_SCHEDULED` Payment Authorizations aren't available yet.",
         "properties": {
           "amount": {
             "type": "string",
@@ -33504,6 +34476,84 @@
             "minLength": 1,
             "maxLength": 2048,
             "description": "The URL where the user should be redirected to authorize the payment.",
+            "example": "https://auth.belvo.com/authorize?token=abc123def456"
+          }
+        }
+      },
+      "PeriodLimitSmartTransfers": {
+        "type": "object",
+        "title": "PeriodLimitSmartTransfers",
+        "description": "The limits for one calendar window. Send at least one of `quantity_limit` or `transaction_limit`.\n",
+        "minProperties": 1,
+        "additionalProperties": false,
+        "properties": {
+          "quantity_limit": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "The maximum number of successful Charges allowed in the window.",
+            "example": 2
+          },
+          "transaction_limit": {
+            "type": "string",
+            "pattern": "^(?!0+(?:\\.0{1,2})?$)\\d{1,17}(\\.\\d{1,2})?$",
+            "description": "The maximum total amount, in BRL, that can be transferred across all Charges in the window (not the limit for a single Charge). Decimal string, minimum `\"0.01\"`.",
+            "example": "5000.00"
+          }
+        }
+      },
+      "PeriodicLimitsSmartTransfers": {
+        "type": "object",
+        "title": "PeriodicLimitsSmartTransfers",
+        "description": "Limits that apply per calendar window. Define at least one window (`day`, `week`, `month`, or `year`). Each window you define needs at least one of `quantity_limit` or `transaction_limit`.\n\nWhen a window's limit is reached, Charges in that window fail (with a `status_reason_code` such as `CHARGE_PERIOD_LIMIT_REACHED`) until the window resets. Reaching a periodic limit does not change the Payment Authorization's status: it stays `AUTHORIZED` and does not become `CONSUMED`.\n",
+        "minProperties": 1,
+        "additionalProperties": false,
+        "properties": {
+          "day": {
+            "$ref": "#/components/schemas/PeriodLimitSmartTransfers"
+          },
+          "week": {
+            "$ref": "#/components/schemas/PeriodLimitSmartTransfers"
+          },
+          "month": {
+            "$ref": "#/components/schemas/PeriodLimitSmartTransfers"
+          },
+          "year": {
+            "$ref": "#/components/schemas/PeriodLimitSmartTransfers"
+          }
+        }
+      },
+      "PaymentConfigurationSmartTransfers": {
+        "type": "object",
+        "title": "PIX_OF_SMART_TRANSFERS",
+        "description": "Configuration details for the `PIX_OF_SMART_TRANSFERS` (Smart Transfers) payment method. Fields you did not send when creating the authorization are omitted.",
+        "properties": {
+          "total_allowed_amount": {
+            "type": "string",
+            "pattern": "^\\d{1,17}(\\.\\d{1,2})?$",
+            "description": "The maximum total amount, in BRL, that can be transferred across all Charges under this authorization, as a decimal string.",
+            "example": "50000.00"
+          },
+          "payment_transaction_limit": {
+            "type": "string",
+            "pattern": "^\\d{1,17}(\\.\\d{1,2})?$",
+            "description": "The maximum amount, in BRL, of a single Charge, as a decimal string.",
+            "example": "5000.00"
+          },
+          "periodic_limits": {
+            "$ref": "#/components/schemas/PeriodicLimitsSmartTransfers"
+          },
+          "start_date_time": {
+            "type": "string",
+            "format": "date-time",
+            "description": "The ISO-8601 timestamp from which Charges can be made.",
+            "example": "2026-11-01T00:00:00Z"
+          },
+          "authorization_url": {
+            "type": "string",
+            "format": "uri",
+            "minLength": 1,
+            "maxLength": 2048,
+            "description": "The URL where you redirect your user to approve the authorization at their institution, while the authorization is `AWAITING_AUTHORIZATION`.",
             "example": "https://auth.belvo.com/authorize?token=abc123def456"
           }
         }
@@ -33552,7 +34602,7 @@
           },
           "status": {
             "type": "string",
-            "description": "The current status of the Payment Authorization.\n",
+            "description": "The current status of the Payment Authorization. Can be one of:\n  - `AWAITING_AUTHORIZATION`: the authorization was created and is waiting for your user to approve it at their institution (using the `payment_method_configuration.authorization_url`).\n  - `PARTIALLY_ACCEPTED`: your user approved the authorization, but the account requires approval from additional account holders before it becomes `AUTHORIZED`.\n  - `AUTHORIZED`: the authorization was approved. For Smart Transfers, you can now create Charges.\n  - `FAILED`: the authorization was rejected by the user or the institution, or could not be created. See `status_reason_code` for the reason.\n  - `CONSUMED`: the authorization was fully used and cannot be used for further payments. For Smart Transfers, this happens when the `total_allowed_amount` is used up, or when the authorization expires. Reaching a `periodic_limits` cap (day, week, month or year) does not consume the authorization: it only blocks new Charges until that window resets.\n  - `REVOKED`: the authorization was revoked by the payer, by the beneficiary, or by you using the Cancel a Payment Authorization endpoint. See `status_reason_code` for details.\n",
             "enum": [
               "AWAITING_AUTHORIZATION",
               "PARTIALLY_ACCEPTED",
@@ -33566,7 +34616,7 @@
           "status_reason_code": {
             "type": "string",
             "nullable": true,
-            "description": "A code indicating the reason for the current status (when applicable). For a full list of possible codes and messages, please see our dedicated Error Codes and Messages article.",
+            "description": "A code indicating the reason for the current status, when the status is `FAILED` or `REVOKED`. `null` for other statuses.\n\nFor `PIX_OF_SMART_TRANSFERS` authorizations, the possible codes are:\n  - `USER_REJECTED`: the payer rejected the authorization at their institution.\n  - `AUTHORIZATION_EXPIRED`: the payer did not approve the authorization within the allowed time.\n  - `BANK_USER_MISMATCH`: the user who logged in to the institution is not the payer of the authorization.\n  - `IDENTIFIER_MISMATCH`: the payer's CPF or CNPJ does not match the holder of the account at the institution.\n  - `FEATURE_NOT_ENABLED_BY_INSTITUTION`: the institution does not support Smart Transfers.\n  - `INSUFFICIENT_PERMISSION`: the payer does not have enough permissions on the account to approve the authorization.\n  - `SAME_ORIGIN_DESTINATION_ACCOUNTS`: the payer account and the beneficiary account are the same account.\n  - `ACCOUNT_NOT_ALLOWED`: the payer account does not allow payments.\n  - `INSUFFICIENT_FUNDS`: the institution rejected the authorization because the payer account has insufficient funds.\n  - `AMOUNT_OVER_LIMIT`: the requested limits exceed the limits set by the institution.\n  - `OPEN_FINANCE_NETWORK_FAILURE`: an infrastructure failure in the Open Finance network prevented the authorization.\n  - `NO_REASON_PROVIDED`: the institution rejected or revoked the authorization without giving a reason.\n  - `REJECTED_UNKNOWN`: the institution rejected the authorization for a reason not covered by the other codes.\n  - `PAYER_REVOKED_AUTHORIZATION`: the payer revoked the authorization (status `REVOKED`).\n  - `BENEFICIARY_REVOKED_AUTHORIZATION`: the beneficiary revoked the authorization (status `REVOKED`).\n  - `REVOKED_UNKNOWN`: the authorization was revoked for a reason not covered by the other codes (status `REVOKED`).\n  - `UNEXPECTED_ERROR`: Belvo could not create the authorization at the institution. Contact support with the request ID.\n",
             "example": null
           },
           "status_reason_message": {
@@ -33612,13 +34662,21 @@
             "description": "The URL where the user will be redirected after authorization.",
             "example": "https://merchant.com/return"
           },
+          "expiration_date_time": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "description": "The ISO-8601 timestamp after which the authorization can no longer be used. `null` if no expiration date was set.",
+            "example": "2027-10-31T23:59:59Z"
+          },
           "payment_method": {
             "type": "string",
             "enum": [
               "PIX_OF_IMMEDIATE",
-              "PIX_OF_SCHEDULED"
+              "PIX_OF_SCHEDULED",
+              "PIX_OF_SMART_TRANSFERS"
             ],
-            "description": "The payment method that was authorized.\n",
+            "description": "The payment method that was authorized. Can be one of:\n  - `PIX_OF_IMMEDIATE`: a single Pix payment, made immediately.\n  - `PIX_OF_SCHEDULED`: a single Pix payment, scheduled for a future date.\n  - `PIX_OF_SMART_TRANSFERS`: Smart Transfers, on-demand transfers between accounts held by the same person or business. You create each transfer as a Charge.\n",
             "example": "PIX_OF_IMMEDIATE"
           },
           "payer": {
@@ -33641,11 +34699,62 @@
               },
               "representative_identifier": {
                 "type": "string",
+                "nullable": true,
                 "minLength": 11,
                 "maxLength": 14,
                 "pattern": "^[0-9]{11,14}$",
-                "description": "In the case that the customer is a business, the CPF of the representative authorized to make payments.\n",
+                "description": "In the case that the customer is a business, the CPF of the representative authorized to make payments. `null` for individual customers.\n",
                 "example": "12345678901122"
+              },
+              "bank_account": {
+                "type": "object",
+                "nullable": true,
+                "description": "The payer's account that the user selected at their institution when approving the authorization, with sensitive values masked. `null` until the authorization is `AUTHORIZED`, or if the institution did not return the account.\n",
+                "properties": {
+                  "holder": {
+                    "type": "object",
+                    "description": "The holder of the payer's account.",
+                    "properties": {
+                      "identifier": {
+                        "type": "string",
+                        "description": "The CPF or CNPJ of the account holder, masked.",
+                        "example": "***456789**"
+                      }
+                    }
+                  },
+                  "details": {
+                    "type": "object",
+                    "description": "Details of the payer's account.",
+                    "properties": {
+                      "account_type": {
+                        "type": "string",
+                        "enum": [
+                          "CHECKINGS",
+                          "SAVINGS",
+                          "SALARY",
+                          "PAYMENTS"
+                        ],
+                        "description": "The type of the payer's account. Can be one of:\n  - `CHECKINGS`: checking account (Conta Corrente).\n  - `SAVINGS`: savings account (Conta Poupan\u00e7a).\n  - `SALARY`: salary account (Conta Sal\u00e1rio).\n  - `PAYMENTS`: prepaid payment account (Conta de Pagamento Pr\u00e9-Paga).\n",
+                        "example": "CHECKINGS"
+                      },
+                      "agency": {
+                        "type": "string",
+                        "description": "The agency (branch) number of the payer's account. All but the last 4 characters are masked.",
+                        "example": "0001"
+                      },
+                      "code": {
+                        "type": "string",
+                        "description": "The ISPB code of the institution that holds the payer's account.",
+                        "example": "12345678"
+                      },
+                      "number": {
+                        "type": "string",
+                        "description": "The payer's account number. All but the last 4 characters are masked.",
+                        "example": "***4567"
+                      }
+                    }
+                  }
+                }
               }
             }
           },
@@ -33673,12 +34782,15 @@
           "payment_method_configuration": {
             "type": "object",
             "description": "Configuration details for the payment method.",
-            "oneOf": [
+            "anyOf": [
               {
                 "$ref": "#/components/schemas/PaymentConfigurationImmediate"
               },
               {
                 "$ref": "#/components/schemas/PaymentConfigurationScheduled"
+              },
+              {
+                "$ref": "#/components/schemas/PaymentConfigurationSmartTransfers"
               }
             ]
           },
@@ -33831,7 +34943,7 @@
       "CreatePaymentAuthorizationImmediate": {
         "type": "object",
         "title": "Immediate",
-        "description": "Create an Immediate Payment Authorization.",
+        "description": "{% admonition type=\"warning\" name=\"Coming Soon\" %}\n  `PIX_OF_IMMEDIATE` Payment Authorizations aren't available yet.\n{% /admonition %}\n\nCreate an Immediate Payment Authorization.\n",
         "required": [
           "payment_method",
           "description",
@@ -33963,7 +35075,7 @@
       "CreatePaymentAuthorizationScheduled": {
         "type": "object",
         "title": "Scheduled",
-        "description": "Create a Scheduled Payment Authorization.",
+        "description": "{% admonition type=\"warning\" name=\"Coming Soon\" %}\n  `PIX_OF_SCHEDULED` Payment Authorizations aren't available yet.\n{% /admonition %}\n\nCreate a Scheduled Payment Authorization.\n",
         "required": [
           "payment_method",
           "description",
@@ -34101,6 +35213,325 @@
                 ]
               }
             }
+          },
+          "metadata": {
+            "$ref": "#/components/schemas/metadata__payments"
+          }
+        }
+      },
+      "CreatePaymentAuthorizationSmartTransfers": {
+        "type": "object",
+        "title": "Smart Transfers",
+        "description": "Create a Smart Transfers (`PIX_OF_SMART_TRANSFERS`) Payment Authorization. Smart Transfers let your user authorize you once to move money, on demand, from an account they hold at one institution to another account they hold. After the authorization is `AUTHORIZED`, you create each transfer as a Charge.\n\n{% admonition type=\"warning\" name=\"Payer and beneficiary must be the same holder\" %}\n  The beneficiary bank account must belong to the payer:\n    - For an individual payer (CPF), the beneficiary holder `identifier` must be the same CPF as the payer.\n    - For a business payer (CNPJ), the beneficiary holder CNPJ must share the payer's CNPJ root (the first 8 digits).\n\n  If the holders do not match, the institution rejects the request: the Payment Authorization is created with the `FAILED` status and the API returns a `500` error.\n{% /admonition %}\n",
+        "required": [
+          "payment_method",
+          "description",
+          "return_url",
+          "payer",
+          "beneficiary",
+          "payment_method_configuration"
+        ],
+        "properties": {
+          "payment_method": {
+            "type": "string",
+            "enum": [
+              "PIX_OF_SMART_TRANSFERS"
+            ],
+            "description": "The payment method to authorize. For Smart Transfers, this must be set to `PIX_OF_SMART_TRANSFERS`.",
+            "example": "PIX_OF_SMART_TRANSFERS"
+          },
+          "description": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 140,
+            "description": "An internal description of the authorization, visible only to you.\n\n{% admonition type=\"warning\" name=\"Keep the description to 128 characters or fewer\" %}\n  Descriptions of 129 to 140 characters currently fail with a `500` error. Send 128 characters or fewer.\n{% /admonition %}\n",
+            "example": "Transfers to the user's investment account"
+          },
+          "external_id": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true,
+            "description": "(Highly Recommended) Your internal ID for the authorization, as a UUID. Use it to reconcile the authorization with your own records.",
+            "example": "5f0f3a3e-2d1b-4c8e-9a6f-1b2c3d4e5f60"
+          },
+          "return_url": {
+            "type": "string",
+            "format": "uri",
+            "description": "The URL that the user is redirected to after they authorize (or reject) the Payment Authorization at their institution.",
+            "example": "https://merchant.com/return"
+          },
+          "expiration_date_time": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "description": "The ISO-8601 timestamp after which the authorization can no longer be used. Must be in the future and, if you send `payment_method_configuration.start_date_time`, later than it. The authorization at the institution expires at 23:59:59 (UTC) on this date. If omitted, the authorization has no expiration date.\n",
+            "example": "2027-10-31T23:59:59Z"
+          },
+          "payer": {
+            "type": "object",
+            "description": "Details of the payer, the person or business whose account is debited for each transfer.\n\nTo create the authorization against a **specific payer account**, send `payer.account_details`. Your user can then only approve the authorization for that account. If you do not send it, your user selects the account at their institution when they approve the authorization.\n",
+            "required": [
+              "customer",
+              "institution"
+            ],
+            "properties": {
+              "customer": {
+                "description": "The customer who authorizes the transfers. You can either provide the customer's CPF or CNPJ, or their Belvo ID. If you provide the Belvo ID, it must be a UUID of a customer that has already been created in Belvo. If you provide the CPF or CNPJ, we check if the customer exists in Belvo. If the customer exists, we use their Belvo ID. If not, we create a new customer.\n",
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/CustomerObject"
+                  },
+                  {
+                    "$ref": "#/components/schemas/CustomerId"
+                  }
+                ]
+              },
+              "institution": {
+                "type": "string",
+                "format": "uuid",
+                "description": "The Belvo ID of the payment institution that holds the payer's account to be debited. To get the Belvo ID of an institution, use the [Institutions endpoint](https://developers.belvo.com/apis/belvoopenapispec/payment-institutions-(brazil)/listpaymentinstitutionsbrazil).\n\nThis field is required even when you send `account_details`. In that case, it must be the payment institution of the same bank as `account_details.ispb`.\n",
+                "example": "ef685cf7-d143-4671-a1e5-4d1d019a3f5c"
+              },
+              "representative_identifier": {
+                "type": "string",
+                "nullable": true,
+                "minLength": 11,
+                "maxLength": 14,
+                "description": "The CPF of the person authorized to make payments on behalf of the business. Required when the customer is a business (CNPJ). Ignored for individual customers.\n",
+                "example": "12345678909"
+              },
+              "account_details": {
+                "type": "object",
+                "description": "(Optional) The specific payer account to debit. When you send it, the authorization is created against this account, and your user can only approve it for this account at their institution. When you omit it, your user selects the account at their institution.\n\nIf you send this object, all four fields (`account_type`, `ispb`, `issuer` and `number`) are required. You must still send `payer.institution`, set to the payment institution of the same bank as `ispb`.\n",
+                "required": [
+                  "account_type",
+                  "ispb",
+                  "issuer",
+                  "number"
+                ],
+                "properties": {
+                  "account_type": {
+                    "type": "string",
+                    "enum": [
+                      "CACC",
+                      "SVGS",
+                      "SLRY",
+                      "TRAN"
+                    ],
+                    "description": "The type of the payer's account, using the Open Finance Brasil account type codes:\n  - `CACC`: checking account (Conta Corrente).\n  - `SVGS`: savings account (Conta Poupan\u00e7a).\n  - `SLRY`: salary account (Conta Sal\u00e1rio).\n  - `TRAN`: prepaid payment account (Conta de Pagamento Pr\u00e9-Paga).\n",
+                    "example": "CACC"
+                  },
+                  "ispb": {
+                    "type": "string",
+                    "minLength": 8,
+                    "maxLength": 8,
+                    "pattern": "^\\d{8}$",
+                    "description": "The 8-digit ISPB code of the institution that holds the payer's account.",
+                    "example": "12345678"
+                  },
+                  "issuer": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 4,
+                    "pattern": "^\\d{1,4}$",
+                    "description": "The agency (branch) number of the payer's account, with up to 4 digits.",
+                    "example": "0001"
+                  },
+                  "number": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 20,
+                    "pattern": "^\\d{1,20}$",
+                    "description": "The payer's account number, with up to 20 digits (include the check digit, without a hyphen).",
+                    "example": "1234567"
+                  }
+                }
+              }
+            }
+          },
+          "beneficiary": {
+            "type": "object",
+            "description": "Details of the account that receives the funds. For Smart Transfers, this account must be held by the payer.",
+            "required": [
+              "type",
+              "target"
+            ],
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "BANK_ACCOUNT"
+                ],
+                "description": "The type of beneficiary. At present, this must be set to `BANK_ACCOUNT`.",
+                "example": "BANK_ACCOUNT"
+              },
+              "target": {
+                "description": "The bank account that receives the funds. You can either provide the complete details of the bank account or its Belvo ID. If you provide the complete details, we check if the bank account exists in Belvo. If it exists, we use its Belvo ID. If not, we create a new bank account.",
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/BankAccountObject"
+                  },
+                  {
+                    "$ref": "#/components/schemas/BankAccountId"
+                  }
+                ]
+              }
+            }
+          },
+          "payment_method_configuration": {
+            "type": "object",
+            "description": "The limits that apply to the transfers under this authorization. The object is required, but every field in it is optional: send `{}` to authorize transfers without amount or frequency limits. The institution may still apply its own limits.\n",
+            "properties": {
+              "total_allowed_amount": {
+                "type": "string",
+                "pattern": "^(?!0+(?:\\.0{1,2})?$)\\d{1,17}(\\.\\d{1,2})?$",
+                "description": "The maximum total amount, in BRL, that can be transferred across all Charges under this authorization. Decimal string, minimum `\"0.01\"`. When this amount is used up, the authorization becomes `CONSUMED`.",
+                "example": "50000.00"
+              },
+              "payment_transaction_limit": {
+                "type": "string",
+                "pattern": "^(?!0+(?:\\.0{1,2})?$)\\d{1,17}(\\.\\d{1,2})?$",
+                "description": "The maximum amount, in BRL, of a single Charge. Decimal string, minimum `\"0.01\"`. Must not be greater than `total_allowed_amount`.",
+                "example": "5000.00"
+              },
+              "periodic_limits": {
+                "$ref": "#/components/schemas/PeriodicLimitsSmartTransfers"
+              },
+              "start_date_time": {
+                "type": "string",
+                "format": "date-time",
+                "description": "The ISO-8601 timestamp from which Charges can be made. Must not be more than 60 seconds in the past. If omitted, Charges can be made from the date the authorization is created.\n",
+                "example": "2026-11-01T00:00:00Z"
+              }
+            }
+          },
+          "metadata": {
+            "$ref": "#/components/schemas/metadata__payments"
+          }
+        },
+        "example": {
+          "payment_method": "PIX_OF_SMART_TRANSFERS",
+          "description": "Transfers to the user's investment account",
+          "external_id": "5f0f3a3e-2d1b-4c8e-9a6f-1b2c3d4e5f60",
+          "return_url": "https://merchant.com/return",
+          "expiration_date_time": "2027-10-31T23:59:59Z",
+          "payer": {
+            "customer": {
+              "identifier": "12345678909",
+              "name": "Maria Souza"
+            },
+            "institution": "ef685cf7-d143-4671-a1e5-4d1d019a3f5c",
+            "account_details": {
+              "account_type": "CACC",
+              "ispb": "12345678",
+              "issuer": "0001",
+              "number": "1234567"
+            }
+          },
+          "beneficiary": {
+            "type": "BANK_ACCOUNT",
+            "target": {
+              "holder": {
+                "identifier": "12345678909",
+                "name": "Maria Souza"
+              },
+              "details": {
+                "account_type": "CHECKINGS",
+                "agency": "0444",
+                "institution": "f512d996-583a-4a91-8b5b-eba2e103b068",
+                "number": "457220"
+              }
+            }
+          },
+          "payment_method_configuration": {
+            "total_allowed_amount": "50000.00",
+            "payment_transaction_limit": "5000.00",
+            "periodic_limits": {
+              "day": {
+                "quantity_limit": 2,
+                "transaction_limit": "5000.00"
+              },
+              "month": {
+                "quantity_limit": 10,
+                "transaction_limit": "20000.00"
+              }
+            },
+            "start_date_time": "2026-11-01T00:00:00Z"
+          },
+          "metadata": {
+            "internal_reference_id": "GGq73487w2"
+          }
+        }
+      },
+      "PatchPaymentAuthorizationSmartTransfers": {
+        "type": "object",
+        "title": "Smart Transfers",
+        "description": "Change the beneficiary bank account of a Smart Transfers (`PIX_OF_SMART_TRANSFERS`) Payment Authorization. The new bank account must be held by the same person or business as the current beneficiary account.\n",
+        "required": [
+          "beneficiary"
+        ],
+        "properties": {
+          "beneficiary": {
+            "type": "object",
+            "description": "The new beneficiary of the Payment Authorization.",
+            "required": [
+              "type",
+              "target"
+            ],
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "BANK_ACCOUNT"
+                ],
+                "description": "The type of beneficiary. At present, this must be set to `BANK_ACCOUNT`.",
+                "example": "BANK_ACCOUNT"
+              },
+              "target": {
+                "type": "string",
+                "format": "uuid",
+                "description": "The Belvo ID of the bank account that will receive the funds from now on. You can only send the ID of a bank account that you already registered: bank account details (an object) are not accepted here.\n\nThe bank account must be active, belong to your organization, and have been created with the `Payments-BR.V2` version of the API. Otherwise, you receive a `400` error (`The bank account does not exist or is invalid.`).\n\nThe bank account's holder (`holder.identifier`) must be the same as the holder of the current beneficiary bank account. In other words, you can only switch to another account of the same holder.\n",
+                "example": "2c8e4a1f-7b3d-4e9a-9f6c-0d1e2f3a4b5c"
+              }
+            }
+          }
+        }
+      },
+      "CreateChargeSmartTransfers": {
+        "type": "object",
+        "title": "Smart Transfers",
+        "description": "Create a Charge (a single transfer) for a Smart Transfers (`PIX_OF_SMART_TRANSFERS`) Payment Authorization. The funds always go to the authorization's beneficiary account: you cannot send a different beneficiary for a Smart Transfers Charge.\n",
+        "required": [
+          "amount",
+          "date",
+          "statement_description"
+        ],
+        "properties": {
+          "amount": {
+            "type": "string",
+            "pattern": "^(?!0+(?:\\.0{1,2})?$)\\d{1,17}(\\.\\d{1,2})?$",
+            "description": "The amount to transfer, in BRL, as a decimal string. Minimum `\"0.01\"`. Must not be greater than the authorization's `payment_transaction_limit` or `total_allowed_amount` (when set).\n\nThe cumulative limits (`total_allowed_amount` across Charges and the `periodic_limits` windows) are enforced by the institution: a Charge that exceeds them is returned with the `FAILED` status. A Charge that breaks a `periodic_limits` window fails with a `status_reason_code` such as `CHARGE_PERIOD_LIMIT_REACHED`, and you can create Charges again once that window resets. The Payment Authorization only becomes `CONSUMED` when the `total_allowed_amount` is used up or the authorization expires.\n",
+            "example": "1500.00"
+          },
+          "date": {
+            "type": "string",
+            "format": "date",
+            "description": "The date of the transfer, in `YYYY-MM-DD` format. Can be today. Must be on or after the date of the authorization's `start_date_time` or, if no `start_date_time` was set, on or after the date the authorization was created (in UTC).\n",
+            "example": "2026-11-03"
+          },
+          "statement_description": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 140,
+            "description": "The description that appears on the payer's bank statement.",
+            "example": "Transfer to investment account"
+          },
+          "external_id": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true,
+            "description": "(Highly Recommended) Your internal ID for the Charge, as a UUID.",
+            "example": "0b6a1f9e-6c3d-4f7a-8e21-5d4c3b2a1f00"
           },
           "metadata": {
             "$ref": "#/components/schemas/metadata__payments"
@@ -34826,6 +36257,66 @@
                   "description": "The unique ID for this request. We recommend you store this value to later identify which webhook event relates to an asynchronous request.",
                   "example": "b5d0106ac9cc43d5b36199fe831f6bbe"
                 }
+              }
+            }
+          }
+        }
+      },
+      "403_permission_denied_error": {
+        "description": "Permission denied",
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "array",
+              "title": "Permission Denied",
+              "description": "This error occurs when the API keys you used are not associated with a Belvo organization.\n",
+              "items": {
+                "$ref": "#/components/schemas/PermissionDeniedError"
+              }
+            }
+          }
+        }
+      },
+      "500_server_error": {
+        "description": "Server error",
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "array",
+              "title": "Server Error",
+              "description": "Belvo returns this generic error for any problem that the service behind this endpoint reports. Besides internal errors, this includes requests that Belvo could not process, such as an ID that doesn't exist, a request body that is not valid, or a resource whose status does not allow the operation. See the operation's description for the causes that apply to it, and contact Belvo support with the `request_id` if you can't find the cause.\n",
+              "items": {
+                "$ref": "#/components/schemas/ServerError"
+              }
+            }
+          }
+        }
+      },
+      "400_collection_instructions_error": {
+        "description": "Bad request error",
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "array",
+              "title": "Collection Instructions Bad Request",
+              "description": "Belvo rejected the request before processing it. Only these checks return a `400`: the `link_id` field (on create) and a request body that is not valid JSON. Other problems with the request body return a `500` error.\n",
+              "items": {
+                "$ref": "#/components/schemas/CollectionInstructionsValidationError"
+              }
+            }
+          }
+        }
+      },
+      "404_route_not_found_error": {
+        "description": "Not found",
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "array",
+              "title": "Route Not Found",
+              "description": "This error occurs when the request path doesn't match any route. For example, a path ID that is not a UUID. Check the path of your request.\n",
+              "items": {
+                "$ref": "#/components/schemas/RouteNotFoundError"
               }
             }
           }
@@ -41773,6 +43264,256 @@
           "summary_invoice_details": null
         }
       },
+      "CollectionInstructionListResponse": {
+        "summary": "Two collection instructions",
+        "description": "The response is an array of instruction summaries, without items. It is not paginated.",
+        "value": [
+          {
+            "id": "c2a6f1d4-7b3e-4f5a-9c8d-1e2f3a4b5c6d",
+            "link_id": "3b979abb-fd60-4d15-a655-8f462ca4ea8f",
+            "consent_id": "0b7c3f2e-9a41-4d8b-8e6f-3c2d1a5b7e90",
+            "status": "PROCESSING",
+            "created_at": "2026-11-04T14:30:12.418230Z",
+            "updated_at": "2026-11-04T14:30:12.418230Z"
+          },
+          {
+            "id": "e4da3b7f-bbce-4a45-9d6c-7b8a9c0d1e2f",
+            "link_id": "a87ff679-a2f3-4e71-9d18-1c2b3a4d5e6f",
+            "consent_id": "1f0e3dad-9990-4f4a-8b5c-6d7e8f9a0b1c",
+            "status": "CANCELLED",
+            "created_at": "2026-10-28T11:05:47.120934Z",
+            "updated_at": "2026-10-30T16:41:09.773512Z"
+          }
+        ]
+      },
+      "CollectionInstructionRequest": {
+        "summary": "Two installments",
+        "description": "Creates a collection instruction with two items, each with one collection window. The policy `amount` is the same as the item `amount`.",
+        "value": {
+          "link_id": "3b979abb-fd60-4d15-a655-8f462ca4ea8f",
+          "items": [
+            {
+              "amount": "150.00",
+              "external_id": "invoice-2026-11-0042",
+              "collection_policies": [
+                {
+                  "start_date": "2026-11-05",
+                  "end_date": "2026-11-10",
+                  "amount": "150.00"
+                }
+              ]
+            },
+            {
+              "amount": "150.00",
+              "external_id": "invoice-2026-12-0043",
+              "collection_policies": [
+                {
+                  "start_date": "2026-12-05",
+                  "end_date": "2026-12-10",
+                  "amount": "150.00"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "CollectionInstructionResponse": {
+        "summary": "Collection instruction created",
+        "description": "The instruction is `PROCESSING` and every new item is `PENDING`.",
+        "value": {
+          "id": "c2a6f1d4-7b3e-4f5a-9c8d-1e2f3a4b5c6d",
+          "link_id": "3b979abb-fd60-4d15-a655-8f462ca4ea8f",
+          "status": "PROCESSING",
+          "created_at": "2026-11-04T14:30:12.418230Z",
+          "updated_at": "2026-11-04T14:30:12.418230Z",
+          "items": [
+            {
+              "id": "8f14e45f-ceea-4e67-a3f2-2a1b9c3d7e10",
+              "amount": "150.00",
+              "external_id": "invoice-2026-11-0042",
+              "status": "PENDING",
+              "created_at": "2026-11-04T14:30:12.418230Z",
+              "updated_at": "2026-11-04T14:30:12.418230Z",
+              "collection_policies": [
+                {
+                  "id": "5d41402a-bc4b-4a76-b971-9d911017c592",
+                  "start_date": "2026-11-05",
+                  "end_date": "2026-11-10",
+                  "amount": "150.00",
+                  "created_at": "2026-11-04T14:30:12.418230Z"
+                }
+              ]
+            },
+            {
+              "id": "6512bd43-d9ca-4e6f-8a1b-c3d2e1f0a9b8",
+              "amount": "150.00",
+              "external_id": "invoice-2026-12-0043",
+              "status": "PENDING",
+              "created_at": "2026-11-04T14:30:12.418230Z",
+              "updated_at": "2026-11-04T14:30:12.418230Z",
+              "collection_policies": [
+                {
+                  "id": "9bf31c7f-f062-4a9e-b1c2-d3e4f5a6b7c8",
+                  "start_date": "2026-12-05",
+                  "end_date": "2026-12-10",
+                  "amount": "150.00",
+                  "created_at": "2026-11-04T14:30:12.418230Z"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "CollectionInstructionDetailResponse": {
+        "summary": "Collection instruction with one item ready to charge",
+        "description": "The first item is `CHARGE_SETTLED` (Belvo found enough balance and sent `item_ready_to_charge`). The second item is still `PENDING`. The instruction stays `PROCESSING`.",
+        "value": {
+          "id": "c2a6f1d4-7b3e-4f5a-9c8d-1e2f3a4b5c6d",
+          "link_id": "3b979abb-fd60-4d15-a655-8f462ca4ea8f",
+          "status": "PROCESSING",
+          "created_at": "2026-11-04T14:30:12.418230Z",
+          "updated_at": "2026-11-04T14:30:12.418230Z",
+          "items": [
+            {
+              "id": "8f14e45f-ceea-4e67-a3f2-2a1b9c3d7e10",
+              "amount": "150.00",
+              "external_id": "invoice-2026-11-0042",
+              "status": "CHARGE_SETTLED",
+              "created_at": "2026-11-04T14:30:12.418230Z",
+              "updated_at": "2026-11-05T10:12:44.902117Z",
+              "collection_policies": [
+                {
+                  "id": "5d41402a-bc4b-4a76-b971-9d911017c592",
+                  "start_date": "2026-11-05",
+                  "end_date": "2026-11-10",
+                  "amount": "150.00",
+                  "created_at": "2026-11-04T14:30:12.418230Z"
+                }
+              ]
+            },
+            {
+              "id": "6512bd43-d9ca-4e6f-8a1b-c3d2e1f0a9b8",
+              "amount": "150.00",
+              "external_id": "invoice-2026-12-0043",
+              "status": "PENDING",
+              "created_at": "2026-11-04T14:30:12.418230Z",
+              "updated_at": "2026-11-04T14:30:12.418230Z",
+              "collection_policies": [
+                {
+                  "id": "9bf31c7f-f062-4a9e-b1c2-d3e4f5a6b7c8",
+                  "start_date": "2026-12-05",
+                  "end_date": "2026-12-10",
+                  "amount": "150.00",
+                  "created_at": "2026-11-04T14:30:12.418230Z"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "CollectionInstructionCancelledResponse": {
+        "summary": "Collection instruction cancelled",
+        "description": "The instruction is `CANCELLED`. The `PENDING` item was cancelled too. The item that was already `CHARGE_SETTLED` keeps its status.",
+        "value": {
+          "id": "c2a6f1d4-7b3e-4f5a-9c8d-1e2f3a4b5c6d",
+          "link_id": "3b979abb-fd60-4d15-a655-8f462ca4ea8f",
+          "status": "CANCELLED",
+          "created_at": "2026-11-04T14:30:12.418230Z",
+          "updated_at": "2026-11-06T09:00:03.551204Z",
+          "items": [
+            {
+              "id": "8f14e45f-ceea-4e67-a3f2-2a1b9c3d7e10",
+              "amount": "150.00",
+              "external_id": "invoice-2026-11-0042",
+              "status": "CHARGE_SETTLED",
+              "created_at": "2026-11-04T14:30:12.418230Z",
+              "updated_at": "2026-11-05T10:12:44.902117Z",
+              "collection_policies": [
+                {
+                  "id": "5d41402a-bc4b-4a76-b971-9d911017c592",
+                  "start_date": "2026-11-05",
+                  "end_date": "2026-11-10",
+                  "amount": "150.00",
+                  "created_at": "2026-11-04T14:30:12.418230Z"
+                }
+              ]
+            },
+            {
+              "id": "6512bd43-d9ca-4e6f-8a1b-c3d2e1f0a9b8",
+              "amount": "150.00",
+              "external_id": "invoice-2026-12-0043",
+              "status": "CANCELLED",
+              "created_at": "2026-11-04T14:30:12.418230Z",
+              "updated_at": "2026-11-06T09:00:03.551204Z",
+              "collection_policies": [
+                {
+                  "id": "9bf31c7f-f062-4a9e-b1c2-d3e4f5a6b7c8",
+                  "start_date": "2026-12-05",
+                  "end_date": "2026-12-10",
+                  "amount": "150.00",
+                  "created_at": "2026-11-04T14:30:12.418230Z"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "CollectionInstructionItemCancelledResponse": {
+        "summary": "Item cancelled",
+        "description": "The item is `CANCELLED`. The instruction and its other items are not changed.",
+        "value": {
+          "id": "6512bd43-d9ca-4e6f-8a1b-c3d2e1f0a9b8",
+          "amount": "150.00",
+          "external_id": "invoice-2026-12-0043",
+          "status": "CANCELLED",
+          "created_at": "2026-11-04T14:30:12.418230Z",
+          "updated_at": "2026-11-06T09:00:03.551204Z",
+          "collection_policies": [
+            {
+              "id": "9bf31c7f-f062-4a9e-b1c2-d3e4f5a6b7c8",
+              "start_date": "2026-12-05",
+              "end_date": "2026-12-10",
+              "amount": "150.00",
+              "created_at": "2026-11-04T14:30:12.418230Z"
+            }
+          ]
+        }
+      },
+      "ItemCompleteRequest": {
+        "summary": "By item ID",
+        "description": "Marks an item as complete using the `id` that Belvo returned for it. This is the recommended option.",
+        "value": {
+          "item_id": "6512bd43-d9ca-4e6f-8a1b-c3d2e1f0a9b8"
+        }
+      },
+      "ItemCompleteByExternalIdRequest": {
+        "summary": "By external ID",
+        "description": "Marks an item as complete using the `external_id` you sent when you created it. The request fails if more than one item of your organization has this `external_id`.",
+        "value": {
+          "external_id": "invoice-2026-12-0043"
+        }
+      },
+      "ItemCompleteResponse": {
+        "summary": "Item marked as complete",
+        "description": "The item was `PENDING` and is now `COMPLETED`. Belvo no longer checks balances for it.",
+        "value": {
+          "id": "6512bd43-d9ca-4e6f-8a1b-c3d2e1f0a9b8",
+          "amount": "150.00",
+          "external_id": "invoice-2026-12-0043",
+          "status": "COMPLETED",
+          "created_at": "2026-11-04T14:30:12.418230Z",
+          "updated_at": "2026-11-06T09:00:03.551204Z",
+          "collection_policies": [
+            {
+              "id": "9bf31c7f-f062-4a9e-b1c2-d3e4f5a6b7c8",
+              "start_date": "2026-12-05",
+              "end_date": "2026-12-10",
+              "amount": "150.00",
+              "created_at": "2026-11-04T14:30:12.418230Z"
+            }
+          ]
+        }
+      },
       "ResponseBankAccountBusinessPixInfoPaginated": {
         "summary": "Business bank account (OFPI)",
         "value": {
@@ -42007,6 +43748,192 @@
           },
           "next_step": null
         }
+      },
+      "PaymentAuthorizationSmartTransfersResponse": {
+        "summary": "Smart Transfers authorization (PIX_OF_SMART_TRANSFERS)",
+        "description": "A newly created Smart Transfers Payment Authorization, waiting for the user to approve it at their institution.",
+        "value": {
+          "id": "9fc68b84-f2d6-4142-b2ad-9d2d1ad70432",
+          "created_at": "2026-10-16T14:02:11.204518Z",
+          "updated_at": "2026-10-16T14:02:12.873120Z",
+          "authorized_at": null,
+          "status": "AWAITING_AUTHORIZATION",
+          "status_reason_code": null,
+          "status_reason_message": null,
+          "status_updated_at": "2026-10-16T14:02:11.204518Z",
+          "description": "Transfers to the user's investment account",
+          "expiration_date_time": "2027-10-31T23:59:59Z",
+          "external_id": "5f0f3a3e-2d1b-4c8e-9a6f-1b2c3d4e5f60",
+          "metadata": {
+            "internal_reference_id": "GGq73487w2"
+          },
+          "payment_method": "PIX_OF_SMART_TRANSFERS",
+          "return_url": "https://merchant.com/return",
+          "charges": [],
+          "payer": {
+            "customer": "533e7a9b-e6c7-4bd4-be79-3a3c3bd78044",
+            "institution": "ef685cf7-d143-4671-a1e5-4d1d019a3f5c",
+            "representative_identifier": null,
+            "bank_account": null
+          },
+          "beneficiary": {
+            "type": "BANK_ACCOUNT",
+            "target": "b6278377-f710-4d1a-a026-7bab757256d0"
+          },
+          "payment_method_configuration": {
+            "total_allowed_amount": "50000.00",
+            "payment_transaction_limit": "5000.00",
+            "periodic_limits": {
+              "day": {
+                "quantity_limit": 2,
+                "transaction_limit": "5000.00"
+              },
+              "month": {
+                "quantity_limit": 10,
+                "transaction_limit": "20000.00"
+              }
+            },
+            "start_date_time": "2026-11-01T00:00:00Z",
+            "authorization_url": "https://auth.belvo.com/authorize?token=abc123def456"
+          }
+        }
+      },
+      "PatchPaymentAuthorizationSmartTransfers": {
+        "summary": "Smart Transfers beneficiary change (PIX_OF_SMART_TRANSFERS)",
+        "description": "Switch the beneficiary of an `AUTHORIZED` Smart Transfers Payment Authorization to another bank account of the same holder.",
+        "value": {
+          "beneficiary": {
+            "type": "BANK_ACCOUNT",
+            "target": "2c8e4a1f-7b3d-4e9a-9f6c-0d1e2f3a4b5c"
+          }
+        }
+      },
+      "PaymentAuthorizationSmartTransfersEditedResponse": {
+        "summary": "Smart Transfers authorization after a beneficiary change (PIX_OF_SMART_TRANSFERS)",
+        "description": "An `AUTHORIZED` Smart Transfers Payment Authorization whose `beneficiary.target` now points to the new bank account.",
+        "value": {
+          "id": "9fc68b84-f2d6-4142-b2ad-9d2d1ad70432",
+          "created_at": "2026-10-16T14:02:11.204518Z",
+          "updated_at": "2026-11-10T09:41:27.550913Z",
+          "authorized_at": "2026-10-16T14:05:48.031742Z",
+          "status": "AUTHORIZED",
+          "status_reason_code": null,
+          "status_reason_message": null,
+          "status_updated_at": "2026-10-16T14:05:48.031742Z",
+          "description": "Transfers to the user's investment account",
+          "expiration_date_time": "2027-10-31T23:59:59Z",
+          "external_id": "5f0f3a3e-2d1b-4c8e-9a6f-1b2c3d4e5f60",
+          "metadata": {
+            "internal_reference_id": "GGq73487w2"
+          },
+          "payment_method": "PIX_OF_SMART_TRANSFERS",
+          "return_url": "https://merchant.com/return",
+          "charges": [
+            "7d159b21-9f25-4365-9fa2-734d20797819"
+          ],
+          "payer": {
+            "customer": "533e7a9b-e6c7-4bd4-be79-3a3c3bd78044",
+            "institution": "ef685cf7-d143-4671-a1e5-4d1d019a3f5c",
+            "representative_identifier": null,
+            "bank_account": {
+              "holder": {
+                "identifier": "***456789**"
+              },
+              "details": {
+                "account_type": "CHECKINGS",
+                "agency": "0001",
+                "code": "12345678",
+                "number": "***4567"
+              }
+            }
+          },
+          "beneficiary": {
+            "type": "BANK_ACCOUNT",
+            "target": "2c8e4a1f-7b3d-4e9a-9f6c-0d1e2f3a4b5c"
+          },
+          "payment_method_configuration": {
+            "total_allowed_amount": "50000.00",
+            "payment_transaction_limit": "5000.00",
+            "periodic_limits": {
+              "day": {
+                "quantity_limit": 2,
+                "transaction_limit": "5000.00"
+              },
+              "month": {
+                "quantity_limit": 10,
+                "transaction_limit": "20000.00"
+              }
+            },
+            "start_date_time": "2026-11-01T00:00:00Z"
+          }
+        }
+      },
+      "CreateChargeSmartTransfers": {
+        "summary": "Smart Transfers Charge (PIX_OF_SMART_TRANSFERS)",
+        "description": "Transfer BRL 1,500.00 under an `AUTHORIZED` Smart Transfers Payment Authorization.",
+        "value": {
+          "amount": "1500.00",
+          "date": "2026-11-03",
+          "statement_description": "Transfer to investment account",
+          "external_id": "0b6a1f9e-6c3d-4f7a-8e21-5d4c3b2a1f00",
+          "metadata": {
+            "internal_reference_id": "GGq73487w2"
+          }
+        }
+      },
+      "ChargeSmartTransfersResponse": {
+        "summary": "Smart Transfers Charge (PIX_OF_SMART_TRANSFERS)",
+        "description": "A newly created Smart Transfers Charge. The payer and beneficiary accounts belong to the same holder.",
+        "value": {
+          "id": "7d159b21-9f25-4365-9fa2-734d20797819",
+          "created_at": "2026-11-03T13:15:42.118302Z",
+          "status": "PENDING",
+          "status_reason_code": null,
+          "status_reason_message": null,
+          "status_updated_at": "2026-11-03T13:15:42.118302Z",
+          "payment_authorization": "9fc68b84-f2d6-4142-b2ad-9d2d1ad70432",
+          "payment_method": "PIX_OF_SMART_TRANSFERS",
+          "amount": "1500.00",
+          "date": "2026-11-03",
+          "end_to_end_id": "E12345678202611031315abcdef01234",
+          "statement_description": "Transfer to investment account",
+          "beneficiary": {
+            "bank_account": {
+              "id": "b6278377-f710-4d1a-a026-7bab757256d0",
+              "holder": {
+                "name": "Maria Souza",
+                "identifier": "12345678909"
+              },
+              "details": {
+                "institution": "f512d996-583a-4a91-8b5b-eba2e103b068",
+                "agency": "0444",
+                "number": "**7220",
+                "account_type": "CHECKINGS",
+                "code": "87654321"
+              }
+            }
+          },
+          "payer": {
+            "bank_account": {
+              "holder": {
+                "identifier": "***456789**"
+              },
+              "details": {
+                "institution": "ef685cf7-d143-4671-a1e5-4d1d019a3f5c",
+                "code": "12345678",
+                "account_type": "CHECKINGS",
+                "agency": "0001",
+                "number": "***4567"
+              }
+            }
+          },
+          "external_id": "0b6a1f9e-6c3d-4f7a-8e21-5d4c3b2a1f00",
+          "metadata": {
+            "internal_reference_id": "GGq73487w2"
+          },
+          "previous": null,
+          "next": null
+        }
       }
     },
     "headers": {
@@ -42109,6 +44036,12 @@
         "Biometric payments Widget Access Token (Brazil)",
         "Enrollments (Brazil)",
         "Payment Transactions (Brazil)"
+      ]
+    },
+    {
+      "name": "Smart Collections (Brazil)",
+      "tags": [
+        "Collection Instructions (Brazil)"
       ]
     }
   ]
