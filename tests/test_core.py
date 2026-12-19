@@ -60,7 +60,7 @@ def test_paginator() -> None:
         query="page=2&page_size=100",
         fragment="",
     )
-    assert paginator.count == 1  # type: ignore[unreachable]
+    assert paginator.count == 1  # mypy: ignore[unreachable]
 
     response._content = b'{"next": null}'
     paginator.advance(response)

@@ -64,7 +64,7 @@ class BelvoPaginator(BaseHATEOASPaginator):
     @override
     def get_next_url(self, response: Response) -> str | None:
         """Get the next URL from the response."""
-        return response.json().get("next")  # type: ignore[no-any-return]
+        return response.json().get("next")  # mypy: ignore[no-any-return]
 
 
 class BelvoStream(RESTStream[ParseResult], metaclass=ABCMeta):
@@ -75,7 +75,7 @@ class BelvoStream(RESTStream[ParseResult], metaclass=ABCMeta):
     @override
     @property
     def url_base(self) -> str:
-        return self.config["base_url"]  # type: ignore[no-any-return]
+        return self.config["base_url"]  # mypy: ignore[no-any-return]
 
     @override
     @property
